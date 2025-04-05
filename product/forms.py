@@ -1,0 +1,160 @@
+from django import forms
+from .models import *
+from django.utils.translation import gettext_lazy as _
+
+
+#----- Start Product -----
+
+class ProductCreateForm(forms.ModelForm):
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for visible in self.visible_fields():
+            visible.field.widget.attrs["style"] = "text-align: right; direction: rtl;"
+        self.fields['image'].widget.attrs.update({
+            'class': 'form-control',
+            'placeholder': 'Enter Product Image',
+            
+        })
+    
+    image = forms.FileField(label= _('Image'))
+    class Meta:
+        model = Product
+        fields = [
+            'title',
+            'sub_title',
+            'category',
+            'description',
+            'image',
+            ]
+
+
+class ProductUpdateForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for visible in self.visible_fields():
+            visible.field.widget.attrs["style"] = "text-align: right; direction: rtl;"
+        self.fields['image'].widget.attrs.update({
+            'class': 'form-control',
+            'placeholder': 'Enter Product Image',
+            
+        })
+    image = forms.FileField(label= _('Image'))
+    class Meta:
+        model = Product
+        fields = [
+            'title',
+            'sub_title',
+            'category',
+            'description',
+            'image',
+            'package_size',
+            'advantge',
+            'pre_harvest_heriod',
+            ]
+#----- End Product -----
+
+class PlanCreateForm(forms.ModelForm):
+
+    year = forms.DateField(
+        label=_('Date Of Plan'),
+        required=True,
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        input_formats=["%Y-%m-%d"],)
+
+    class Meta:
+        model = Plan
+        fields = [
+            'year',
+            'Description',
+            
+            ]
+class NestedPlanForm(forms.ModelForm):
+    class Meta:
+        model = NestedPlan
+        fields = [
+            'january',
+            'february',
+            'march',
+            'april',
+            'may',
+            'june',
+            'july',
+            'august',
+            'september',
+            'october',
+            'november',
+            'december',
+            'package_size',
+            ]
+        
+class NestedPlanUpdateForm(forms.ModelForm):
+    class Meta:
+        model = NestedPlan
+        fields = [
+            'january',
+            'february',
+            'march',
+            'april',
+            'may',
+            'june',
+            'july',
+            'august',
+            'september',
+            'october',
+            'november',
+            'december',
+            ]
+
+
+class PlanHistoryForm(forms.ModelForm):
+    class Meta:
+        model = PlanHistory
+        fields = ['id']
+
+
+class PlanHistoryCreateForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for visible in self.visible_fields():
+            visible.field.widget.attrs["style"] = "text-align: right; direction: rtl;"
+    year = forms.DateField(
+        label=_('Date of Sessions'),
+        required=True,
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        input_formats=["%Y-%m-%d"],)
+
+    class Meta:
+        model = PlanHistory
+        fields = [
+            'year',
+            'Description',
+            'january',
+            'february',
+            'march',
+            'april',
+            'may',
+            'june',
+            'july',
+            'august',
+            'september',
+            'october',
+            'november',
+            'december',
+            ]
+
+
+class PlanHistoryFormChoice(forms.Form):
+    product_plan = forms.ModelChoiceField(
+        queryset=PlanHistory.objects.none(),
+        label="Select A Year Of Plan",
+        empty_label="Choose a Plan",  # Optional: Adds a blank choice
+        widget=forms.Select(attrs={'class': 'form-control'})  # Optional: Customize widget
+    )
+    def __init__(self, *args, **kwargs):
+        product = kwargs.pop('product', None)  # Get the product from kwargs
+        super(PlanHistoryFormChoice, self).__init__(*args, **kwargs)
+        
+        if product:
+            self.fields['product_plan'].queryset = PlanHistory.objects.filter(product=product)

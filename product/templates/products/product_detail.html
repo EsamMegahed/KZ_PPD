@@ -1,0 +1,544 @@
+{% extends 'base.html' %} 
+{% load static %} 
+{% load i18n %} 
+{% load bootstrap4%}
+{% block title %} 
+{{product.title}} 
+{% endblock title %} 
+{% block header %}
+Product 
+{% endblock header %} 
+{% block sec_header %} 
+Products 
+{% endblock sec_header %} 
+{% block page %}
+ Product List 
+{% endblock page %}
+{% block content%}
+<div class="card card-solid">
+  <div class="card-body" style="text-align: right; direction: rtl">
+    <div class="row">
+      <div class="col-12 col-sm-6">
+        <h3 class="d-inline-block d-sm-none"></h3>
+        <div class="col-12">
+          <img
+            src="{{product.relative_path}}"
+            class="product-image"
+            alt="Product Image"
+          />
+        </div>
+      </div>
+      <div class="col-12 col-sm-6">
+        <span
+          class="badge float-left"
+          style="background-color: #20c925; width: 30%; line-height: 2"
+          >{{product.category}}</span
+        >
+        <h2 class="my-3">{{product.title}}</h2>
+        <h3 class="my-3">{{product.sub_title}}</h3>
+        <p>{{product.description|linebreaks}}</p>
+
+     
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Active Ingredint</h3>
+            
+            <a href="">
+              <button type="button" class="btn btn-tool">
+                <i class="fas fa-wrench"></i>
+              </button>
+            </a>
+          </div>
+          <!-- /.card-header -->
+          <div class="card-body">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th style="width: 10px">#</th>
+                  <th>Material</th>
+                  <th>Weight</th>
+                  <th >Label</th>
+                  <th style="width: 40px">Label</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for active_ingredint in active_ingredints.ingredients %}
+                  <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{active_ingredint.active_ingredint}}</td>
+                    <td>{{active_ingredint.weight}} Gram</td>
+                    <td>
+                      <div class="progress progress-xs">
+                        <div class="progress-bar progress-bar-danger" style="width: {{active_ingredint.percent}}%"></div>
+                      </div>
+                    </td>
+                    <td><span class="badge bg-warning">{{active_ingredint.percent}}%</span></td>
+                  </tr>
+                {% endfor %}
+                <tr>
+                  <td>Total Weight</td>
+                  <td></td>
+                  <td>{{active_ingredints.total_sum.total_precent}}</td>
+                 
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- /.card-body -->
+         
+        </div>
+        
+        <h4 class="mt-3">Package Size</h4>
+        <div class="btn-group btn-group-toggle">
+          {% for size in product.package_size.all %}
+          <label class="btn btn-default text-center">
+            <input
+              type="radio"
+              name="color_option"
+              id="color_option_b1"
+              autocomplete="off"
+            />
+            <span class="text-s">{{size.size}}</span>
+            <br />
+            {{size.package_name}}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="row mt-4">
+      <nav class="w-100">
+        <div class="nav nav-tabs" id="product-tab" role="tablist">
+          <a
+            class="nav-item nav-link active"
+            id="product-desc-tab"
+            data-toggle="tab"
+            href="#product-desc"
+            role="tab"
+            aria-controls="product-desc"
+            aria-selected="true"
+            >Advantge</a
+          >
+          <a
+            class="nav-item nav-link"
+            id="product-comments-tab"
+            data-toggle="tab"
+            href="#product-comments"
+            role="tab"
+            aria-controls="product-comments"
+            aria-selected="false"
+            >Pre Harvest Heriod</a
+          >
+        </div>
+      </nav>
+      <div class="tab-content p-3" id="nav-tabContent">
+        <div
+          class="tab-pane fade show active"
+          id="product-desc"
+          role="tabpanel"
+          aria-labelledby="product-desc-tab"
+        >
+          <p>{{product.advantge|linebreaks}}</p>
+        </div>
+        <div
+          class="tab-pane fade"
+          id="product-comments"
+          role="tabpanel"
+          aria-labelledby="product-comments-tab"
+        >
+          {{product.pre_harvest_heriod|linebreaks}}
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- /.card-body -->
+  <section class="content">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-md-12">
+
+          {% if plan_data %}
+          <!-- AREA CHART -->
+          <div class="card card-primary">
+            <div class="card-header">
+              <h3 class="card-title">Yearly Plan</h3>
+
+              <div class="card-tools">
+                <a href="{% url 'product:plan_detail' plan_data.id %}">
+                  <button type="button" class="btn btn-tool">
+                    <i class="fas fa-wrench"></i>
+                  </button>
+                </a>
+                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                  <i class="fas fa-minus"></i>
+                </button>
+                <button type="button" class="btn btn-tool" data-card-widget="remove">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+            <div class="card-body" >
+              
+              <div class="row">
+                
+                <div class="col-md-10">
+                  <div class="d-flex">
+                    <p class="d-flex flex-column">
+                      <span class="text-bold text-lg">820</span>
+                      <span>Visitors Over Time</span>
+                    </p>
+                    <p class="ml-auto d-flex flex-column text-right">
+                      <span class="text-success">
+                        <i class="fas fa-arrow-up"></i> 12.5%
+                      </span>
+                      <span class="text-muted">Since last week</span>
+                    </p>
+                  </div>
+                  <div class="chart" style="color: aliceblue;">
+                    <canvas id="areaChart" style="min-height: 250px; height: 250px; max-height: 250px; max-width: 100%;color: aliceblue;"></canvas>
+                  </div>
+                  <div>
+                    
+                    {% if plan_data_history %}
+                        {% if plan_data.quantity_sum < plan_data_history.quantity %} 
+                        <div class="info-box mb-3 text-center bg-danger">
+                          <div class="info-box-content">
+                            <span class="info-box-text text-lg"><i class="fas fa-arrow-down"></i> Low Rate</span>
+                            <span class="info-box-number"></span>
+                          </div>
+                          <!-- /.info-box-content -->
+                        </div>
+                        {% elif plan_data.quantity_sum > plan_data_history.quantity %}
+                        <div class="info-box mb-3 text-center bg-success">
+                          <div class="info-box-content">
+                            <span class="info-box-text text-lg"><i class="fas fa-arrow-up text-lg"></i> High Rate</span>
+                            <span class="info-box-number"></span>
+                          </div>
+                          <!-- /.info-box-content -->
+                        </div>
+                        {% elif plan_data.quantity_sum == plan_data_history.quantity %}
+                        <div class="info-box mb-3 text-center bg-secondary">
+                          <div class="info-box-content">
+                            <span class="info-box-text text-lg"> = Equal Rate</span>
+                            <span class="info-box-number"></span>
+                          </div>
+                          <!-- /.info-box-content -->
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-2">
+                  <div class="card card-primary">
+                    <div class="card-header">
+                      <h3 class="card-title">Old Plans</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <!-- form start -->
+                    <form method='GET'>
+                      <div class="card-body">
+                        <div class=" mb-3">
+                          {% bootstrap_form plan_history_form %}
+                      </div>
+                      </div>
+                      <!-- /.card-body -->
+                      
+                      <div class="card-footer">
+                        <button type="submit" style="width: 100%;" class="btn btn-primary">Submit</button>
+                      </div>
+                      
+                    </form>
+                    <div class="card-footer">
+                      <a href="{% url 'product:product_detail' product.id %}">
+                        <button type="submit" style="width: 100%;" class="btn btn-warning">Reset</button>
+                      </a>
+                    </div>
+                  </div>
+                
+                  
+                </div>
+              </div>
+            </div>
+            <!-- /.card-body -->
+          </div>
+          {% else %}
+          <div class="card card-primary">
+            <div class="card-header">
+              <h3 class="card-title">Yearly Plan</h3>
+
+              <div class="card-tools">
+                
+                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                  <i class="fas fa-minus"></i>
+                </button>
+                <button type="button" class="btn btn-tool" data-card-widget="remove">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+            <div class="card-body" style="background-color: rgb(255, 255, 255);">
+              <div class="row">
+                <div class="col-md-12">
+                  <a href="{% url 'product:plan_create' product.pk%}">
+                  <button type="button" class="btn btn-block bg-gradient-success btn-lg">Add A Plan</button>
+                  </a>
+                </div>
+                
+               
+              </div>
+            </div>
+            <!-- /.card-body -->
+          </div>
+          {% endif %}
+          <!-- /.card -->
+        </div>
+        
+        <!-- /.col (RIGHT) -->
+      </div>
+      <!-- /.row -->
+    </div>
+    <!-- /.container-fluid -->
+  </section>
+  <!-- /.card -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Product Files</h3>
+
+      <div class="card-tools">
+        <div class="btn-group">
+          <button type="button" class="btn btn-tool">
+            <i class="fas fa-wrench"></i>
+          </button>
+        </div>
+        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Collapse">
+          <i class="fas fa-minus"></i>
+        </button>
+        <button type="button" class="btn btn-tool" data-card-widget="remove" title="Remove">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+    <div class="card-body" style="text-align: right; direction: rtl">
+      <div class="row">
+        <div class="col-12 col-md-12 col-lg-8 order-2 order-md-1">
+          <div class="row">
+            <div class="col-12 col-sm-4">
+              <div class="info-box bg-light">
+                <div class="info-box-content">
+                  <span class="info-box-text text-center text-muted"
+                    >Total Package For This Year</span
+                  >
+                  <span class="info-box-number text-center text-muted mb-0"
+                    >{{product.plan_quantity}}</span
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-sm-4">
+              <div class="info-box bg-light">
+                <div class="info-box-content">
+                  <span class="info-box-text text-center text-muted"
+                    >Total Files</span
+                  >
+                  <span class="info-box-number text-center text-muted mb-0"
+                    >2000</span
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-sm-4">
+              <div class="info-box bg-light">
+                <div class="info-box-content">
+                  <span class="info-box-text text-center text-muted"
+                    >Total Old Plans</span
+                  >
+                  <span class="info-box-number text-center text-muted mb-0"
+                    >20</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <h4>Records</h4>
+              {% for record in product.agriclture_records.all %}
+                <div class="post">
+                  <p>
+                    <a href="{{record.image.url}}" class="link-black text-lg">
+                      
+                      <i class="far fa-fw fa-image"></i> {{record.record_name}}
+                    </a>
+                  </p>
+                
+                  <div class="card-body">
+                    <img class="img-fluid pad" src="{{record.image.url}}" alt="Photo">
+                  </div>
+                </div>
+              {% endfor %}
+             
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-12 col-lg-4 order-1 order-md-2">
+          <h3 class="text-primary">
+            <i class="fas fa-file"></i> Files
+          </h3>
+          
+
+          <h5 class="mt-5 text-muted">Product Files</h5>
+          <ul class="list-unstyled">
+            {% for file in product.product_file.all %}
+              <li>
+                <a href="{{file.relative_path}}" class="btn-link text-secondary text-lg"
+                  ><i class="far fa-fw fa-file"></i>
+                  {{file.file_name}}</a
+                >
+              </li> 
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- /.card-body -->
+  </div>
+</div>
+
+<!-- jQuery -->
+<script src="{% static 'dashboard/plugins/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'dashboard/plugins/chart.js/Chart.min.js' %}"></script>
+<script>
+  $(function () {
+    /* ChartJS
+     * -------
+     * Here we will create a few charts using ChartJS
+     */
+
+    //--------------
+    //- AREA CHART -
+    //--------------
+
+    // Get context with jQuery - using jQuery's .get() method.
+    var areaChartCanvas = $('#areaChart').get(0).getContext('2d')
+
+    var areaChartData = {
+      labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      datasets: [
+        {
+          label: '{{plan_data.year|date:"Y"}} ( Total : {{plan_data.quantity_sum}} )',
+          backgroundColor     : '#007bff',
+          borderColor         : '#007bff',
+          pointRadius          : false,
+          pointColor          : '#3b8bba',
+          pointStrokeColor    : '#fff',
+          pointHighlightFill  : '#fff',
+          pointHighlightStroke: '#fff',
+          data: [
+          {{plan_data.january}},
+          {{plan_data.february}},
+          {{plan_data.march}},
+          {{plan_data.april}},
+          {{plan_data.may}},
+          {{plan_data.june}},
+          {{plan_data.july}},
+          {{plan_data.august}},
+          {{plan_data.september}},
+          {{plan_data.october}},
+          {{plan_data.november}},
+          {{plan_data.december}},
+          ]
+        },
+        {
+          label: '{{plan_data_history.year|date:"Y"}} ( Total : {{plan_data_history.quantity}} ) ',
+          backgroundColor     : 'rgba(210, 214, 222, 1)',
+          borderColor         : 'rgba(210, 214, 222, 1)',
+          pointRadius         : false,
+          pointColor          : 'rgba(210, 214, 222, 1)',
+          pointStrokeColor    : '#c1c7d1',
+          pointHighlightFill  : '#fff',
+          pointHighlightStroke: 'rgba(220,220,220,1)',
+          data: [
+          {{plan_data_history.january}},
+          {{plan_data_history.february}},
+          {{plan_data_history.march}},
+          {{plan_data_history.april}},
+          {{plan_data_history.may}},
+          {{plan_data_history.june}},
+          {{plan_data_history.july}},
+          {{plan_data_history.august}},
+          {{plan_data_history.september}},
+          {{plan_data_history.october}},
+          {{plan_data_history.november}},
+          {{plan_data_history.december}},
+          ]
+        },
+       
+      ]
+    }
+
+    var areaChartOptions = {
+      maintainAspectRatio: false,
+      responsive: true,
+      legend: {
+        display: true
+      },
+      scales: {
+        xAxes: [{
+          gridLines: {
+            display: false,
+          }
+        }],
+        yAxes: [{
+          gridLines: {
+            display: false,
+          }
+        }]
+      }
+    }
+
+    // This will get the first returned node in the jQuery collection.
+    new Chart(areaChartCanvas, {
+      type: 'line',
+      data: areaChartData,
+      options: areaChartOptions
+    })
+
+
+    //-------------
+    //- DONUT CHART -
+    //-------------
+    // Get context with jQuery - using jQuery's .get() method.
+    var donutChartCanvas = $('#donutChart').get(0).getContext('2d')
+    var donutData = {
+      labels: [
+      {% for size in product.package_size.all %}
+
+        '{{size.package_name}}_{{size.size}}',
+
+      {% endfor %}
+
+      ],
+    datasets: [
+      {
+        data: [700, 500, 400, 600, 300, 100],
+        backgroundColor: ['#f56954', '#00a65a', '#f39c12', '#00c0ef', '#3c8dbc', '#d2d6de'],
+      }
+    ]
+      }
+  var donutOptions = {
+    maintainAspectRatio: false,
+    responsive: true,
+  }
+  //Create pie or douhnut chart
+  // You can switch between pie and douhnut using the method below.
+  new Chart(donutChartCanvas, {
+    type: 'doughnut',
+    data: donutData,
+    options: donutOptions
+  })
+
+})
+
+</script>
+{% endblock content %}

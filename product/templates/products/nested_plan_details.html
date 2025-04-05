@@ -1,0 +1,233 @@
+{% extends 'base.html' %} 
+{% load static %} 
+{% load i18n %} 
+{% load bootstrap4%}
+{% block title %}
+{{product.title}} 
+{% endblock title %}
+{% block header %}
+<a href="{% url 'product:product_detail' product.pk %}">
+    {{product.title}}
+</a>
+{% endblock header %} 
+{% block sec_header %} 
+Products 
+{% endblock sec_header %} 
+{% block page %}
+
+ Product List 
+{% endblock page %}
+{% block content%}  
+<div class="row">
+    <div class="col-md-12">
+        <!-- AREA CHART -->
+        <div class="card card-warning">
+        <div class="card-header">
+            <h3 class="card-title">Total : {{total_quantity}}</h3>
+
+            <div class="card-tools">
+            <a href="{% url 'product:nested_plan_create' product.pk %}">
+                <button type="button" class="btn btn-tool">
+                    <i class="fas fa-file-alt"></i>
+                    Add New Package
+                </button>
+            </a>
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                <i class="fas fa-minus"></i>
+            </button>
+            <button type="button" class="btn btn-tool" data-card-widget="remove">
+                <i class="fas fa-times"></i>
+            </button>
+            </div>
+        </div>
+        <div class="card-body" >
+            <div class="row">
+                {% for plan in nested_plans %}
+                <div class="col-md-6">
+                    <div class="card-body" >
+                        <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+
+                                <div class="card-header">
+                                    <h3 class="card-title"> Totla : {{plan.quantity_sum}}</h3>
+                                    <div class="card-tools">
+                                        <a href="{% url 'product:nested_plan_update' plan.id %}">
+                                            <button type="button" class="btn btn-tool">
+                                            <i class="fas fa-wrench"></i>
+                                            </button>
+                                        </a>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-danger alert-dismissible text-center">
+                                    <h5>Package Size</h5>
+                                    <p dir="ltr" >{{plan.package_size.package_name}} <br> {{plan.package_size.size}}</p>
+                                   
+                                </div>
+                                <!-- /.card-header -->
+                                <div class="card-body p-0">
+                                <table class="table table-striped">
+                                    <thead>
+                                    <tr>
+                                        <th style="width: 10px">#</th>
+                                        <th>Month</th>
+                                        
+                                        <th style="width: 40px">Quantity</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr>
+                                        <td>1.</td>
+                                        <td>Jnauary</td>
+                                        <td>{{plan.january}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2.</td>
+                                        <td>February</td>
+                                        <td>{{plan.february}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>3.</td>
+                                        <td>March</td>
+                                        <td>{{plan.march}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>4.</td>
+                                        <td>April</td>
+                                        <td>{{plan.april}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>5.</td>
+                                        <td>May</td>
+                                        <td>{{plan.may}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>6.</td>
+                                        <td>June</td>
+                                        <td>{{plan.june}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>7.</td>
+                                        <td>July</td>
+                                        <td>{{plan.july}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>8.</td>
+                                        <td>August</td>
+                                        <td>{{plan.august}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>9.</td>
+                                        <td>September</td>
+                                        <td>{{plan.september}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>10.</td>
+                                        <td>October</td>
+                                        <td>{{plan.october}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>11.</td>
+                                        <td>November</td>
+                                        <td>{{plan.november}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>12.</td>
+                                        <td>December</td>
+                                        <td>{{plan.december}}</td>
+                                    </tr>
+                                    
+                                    </tbody>
+                                </table>
+                                </div>
+                                <!-- /.card-body -->
+                            </div>
+                            <!-- /.card -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        <!-- /.card-body -->
+        </div>
+        <!-- /.card -->
+    </div>
+    <div class="col-md-12">
+        <div class="card card-danger">
+            <div class="card-header">
+              <h3 class="card-title">Pie Chart</h3>
+
+              <div class="card-tools">
+                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                  <i class="fas fa-minus"></i>
+                </button>
+                <button type="button" class="btn btn-tool" data-card-widget="remove">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+            <div class="card-body">
+              <canvas id="pieChart" style="min-height: 350px; height: 350px; max-height: 350px; max-width: 100%;"></canvas>
+            </div>
+            <!-- /.card-body -->
+          </div>
+    </div>
+    
+</div>
+
+
+<!-- jQuery -->
+<script src="{% static 'dashboard/plugins/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'dashboard/plugins/chart.js/Chart.min.js' %}"></script>
+<script>
+  $(function () {
+    //-------------
+    //- DONUT CHART -
+    //-------------
+    // Get context with jQuery - using jQuery's .get() method.
+    var donutChartCanvas = $('#pieChart').get(0).getContext('2d')
+    var donutData = {
+      labels: [
+      {% for package_plan in nested_plans %}
+
+        '{{package_plan.package_size}}',
+
+      {% endfor %}
+
+      ],
+    datasets: [
+      {
+        data: [
+        {% for package_plan in nested_plans %}
+
+        '{{package_plan.quantity_sum}}',
+
+        {% endfor %}    
+        ],
+        backgroundColor: ['#f56954', '#00a65a', '#f39c12', '#00c0ef', '#3c8dbc', '#d2d6de'],
+      }
+    ]
+      }
+    var pieData = donutData;
+    var donutOptions = {
+    maintainAspectRatio: false,
+    responsive: true,
+    }
+    var pieOptions = {
+        maintainAspectRatio : false,
+        responsive : true,
+    }
+    //Create pie or douhnut chart
+  // You can switch between pie and douhnut using the method below.
+  new Chart(donutChartCanvas, {
+    type: 'pie',
+    data: pieData,
+    options: pieOptions
+  })
+
+})
+
+</script>
+{% endblock content %}

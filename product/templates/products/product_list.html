@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %} 
+{% load bootstrap4 %}
+
+{% block title %}
+Product List
+{% endblock title %}
+
+
+{% block header %}
+Products
+{% endblock header %}
+
+{% block sec_header %}
+Products
+{% endblock sec_header %}
+
+{% block page %}
+Product List
+{% endblock page %}
+
+
+{% block content %}
+<div class="row">
+<div class="col-md-9">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Products : {{products|length}}</h3>
+
+        <div class="card-tools"> 
+          {% if is_paginated %}
+            <div class="card-tools">
+                <ul class="pagination pagination-sm float-right">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{products.previous_page_number}}">&laquo;</a></li>
+                    {% endif %}
+                    {% for i in page_obj.paginator.page_range %}
+                        
+                        <li class="page-item"><a class="page-link" href="?page={{i}}">{{i}}</a></li>
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{products.next_page_number}}">&raquo;</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        {% endif %}
+        </div>
+      </div>
+      <!-- /.card-header -->
+      <div class="card-body p-0">
+        <table class="table">
+          <thead>
+            <tr>
+              
+              <th>Title</th>
+              <th>Category</th>
+              <th>Image</th>
+              <th >Plan</th>
+              <th style="width: 40px">Records</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+            <tr>
+              
+              <td><a href="{% url 'product:product_detail' product.id %}">{{product.title}}</a></td>
+              <td>{{product.category}}</td>
+             
+              <td>
+                <!-- <div class="progress progress-xs">
+                  <div class="progress-bar progress-bar-danger" style="width: 80%"></div>
+                </div> -->
+                <img class="direct-chat-img" src="{{product.relative_path}}" alt="message user image">
+              </td>
+              <td>
+                {{product.plan_quantity}}
+              </td>
+              <td>
+                {% if product.agriclture_records.all %}
+                  <i class="fas fa-circle text-success"></i>
+                {% else %}
+                  <i class="fas fa-circle text-danger"></i>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <!-- /.card-body -->
+    </div>
+    <!-- /.card -->
+
+    <!-- /.card -->
+</div>
+<div class="col-md-3">
+<div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Product Filters</h3>
+
+      <div class="card-tools">
+        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+          <i class="fas fa-minus"></i>
+        </button>
+        <button type="button" class="btn btn-tool" data-card-widget="remove">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body p-0">
+        <form method="get" >
+            <div class="card-body">
+            {% bootstrap_form filter.form %}
+            <button type="submit" class="btn btn-block btn-primary">Search</button>
+            </div>
+        </form>
+        <div class="card-body">
+            <a href="{% url 'product:product_list'%}">
+                <button type="submit" class="btn btn-block btn-warning ">Reset</button>
+            </a>
+        </div>
+       
+    </div>
+    <!-- /.card-body -->
+
+</div>
+</div>
+</div>
+{% endblock content %}

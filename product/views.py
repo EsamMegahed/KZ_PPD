@@ -1,0 +1,302 @@
+from .models import Product,PlanHistory,Plan,AgricltureRecords,NestedPlan,ActiveIngredintPercentage
+from django.shortcuts import render
+from django.http import HttpResponseRedirect
+from django.shortcuts import redirect, render,get_object_or_404
+from django.urls import reverse
+from django.contrib.auth import get_user_model
+from django.views.generic import ListView,DetailView,CreateView,UpdateView,TemplateView
+from django_filters.views import FilterView
+from .fillters import ProductFilter
+from .forms import ProductCreateForm,PlanCreateForm,NestedPlanUpdateForm,PlanHistoryCreateForm,PlanHistoryFormChoice,NestedPlanForm
+from django.core.paginator import Paginator
+from .paginators import CustomPaginator
+from django.contrib.auth.mixins import LoginRequiredMixin,PermissionRequiredMixin
+from django.db.models import Count, Avg, Max, Min, Sum, Exists, OuterRef,ExpressionWrapper
+from django.urls import reverse_lazy
+
+User = get_user_model()
+# --------- Start Home Section ---------
+class HomeView(TemplateView):
+    template_name= "home/home_view.html"
+
+    def get_total_products(self):
+        products = Product.objects.aggregate(
+            total_products = Count('id'),
+            total_packages = Sum('plan_quantity'),
+            )
+        return products
+    
+    def total_records(self):
+        products = Product.objects.annotate(
+            has_record=Exists(AgricltureRecords.objects.filter(product=OuterRef('pk')))
+        )
+        total = products.filter(has_record=True).count()
+        return total 
+    
+    def get_total_users(self):
+        users = User.objects.aggregate(
+            total_users = Count('id'))
+        return users
+    
+    def get_last_updated_product(self):
+        products = Product.objects.all().order_by('-Updated_at')[:5]
+        
+        return products
+    
+    
+
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['products_aggregation'] = self.get_total_products()
+        context['last_updated_products'] = self.get_last_updated_product()
+        context['users'] = self.get_total_users()
+        context['total_records'] = self.total_records()
+        return context
+# --------- End Home Section ---------
+
+# --------- Start Product Section ---------
+
+class ProductCreate(CreateView):
+    model = Product
+    form_class = ProductCreateForm  
+    template_name = 'products/product_create.html'
+
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['product_create_form'] = context.pop('form')  
+        return context
+    
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        return reverse_lazy('product:product_detail', kwargs={'pk': self.object.pk})
+
+class ProductList(FilterView,ListView):
+    model = Product
+    filterset_class = ProductFilter
+    template_name = 'products/product_list.html'
+    context_object_name = 'products'
+    ordering = '-plan_quantity'
+
+    def get_queryset(self):
+        has_filters = len(self.request.GET) > 0
+        if len(self.request.GET) == 0:
+            return self.model.objects.none()
+            
+        else:
+            return super().get_queryset()
+
+
+class ProductDetail(DetailView):
+    model = Product
+    template_name = 'products/product_detail.html'
+    context_object_name = 'product'
+   
+    def get_plan_data(self):
+        try:
+            return Plan.objects.get(product=self.object)
+        except Plan.DoesNotExist:
+            return None
+        
+    def get_plan_data_history(self, request):
+        if request.method == 'GET':
+            form = PlanHistoryFormChoice(request.GET, product=self.object)
+            if form.is_valid():
+                plan = form.cleaned_data['product_plan']
+                try:
+                    return PlanHistory.objects.get(id=plan.id)
+                except PlanHistory.DoesNotExist:
+                    return None
+        return None
+    
+    def get_active_ingredint(self):
+        obj = self.get_object()
+        ingredients = ActiveIngredintPercentage.objects.filter(product=obj)
+        total_sum  = ingredients.aggregate(total_precent = Sum('weight'))
+        context = {}
+        annotated_ingredients = []
+        for ingredient in ingredients:
+            if total_sum['total_precent']  > 0 :
+                percent = round(100 * ingredient.weight / total_sum['total_precent'] , 3)
+            ingredient.percent = percent
+            annotated_ingredients.append(ingredient)
+        context['total_sum'] = total_sum
+        context['ingredients'] = annotated_ingredients
+        return context
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['plan_data'] = self.get_plan_data()
+        context['plan_data_history'] = self.get_plan_data_history(self.request)
+        context['plan_history_form'] = PlanHistoryFormChoice(product=self.object)
+        context['active_ingredints'] = self.get_active_ingredint()
+        
+        return context
+    
+# --------- End Product Section ---------
+
+# --------- Start Plan Section ---------
+
+class PlanCreate(CreateView):
+    model = Plan
+    form_class = PlanCreateForm  
+    template_name = 'products/plan_create.html'
+
+    def form_valid(self, form):
+        product_id = self.kwargs.get('pk')
+        product = Product.objects.get(id = product_id)
+        form.instance.product = product
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['plan_create_form'] = context.pop('form')  
+        return context
+    
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        return reverse_lazy('product:plan_detail', kwargs={'pk': self.object.pk})
+
+
+
+class PlanDetails(DetailView):
+    model = Plan
+    template_name = 'products/plan_detail.html'
+    context_object_name = 'plan'
+
+    def get_avg_monthes(self):
+        plan = self.object
+        quantity = plan.quantity_sum
+        if quantity != 0 :
+            num_dict = {}
+            num_dict['january'] = round(float(100 * plan.january / quantity),3)
+            num_dict['february'] = round(float(100 * plan.february / quantity),3)
+            num_dict['march'] = round(float(100 * plan.march / quantity),3)
+            num_dict['april'] = round(float(100 * plan.april / quantity),3)
+            num_dict['may'] = round(float(100 * plan.may / quantity),3)
+            num_dict['june'] = round(float(100 * plan.june / quantity),3)
+            num_dict['july'] = round(float(100 * plan.july / quantity),3)
+            num_dict['august'] = round(float(100 * plan.august / quantity),3)
+            num_dict['september'] = round(float(100 * plan.september / quantity),3)
+            num_dict['october'] = round(float(100 * plan.october / quantity),3)
+            num_dict['november'] = round(float(100 * plan.november / quantity),3)
+            num_dict['december'] = round(float(100 * plan.december / quantity),3)
+        else:
+            num_dict = {}
+        return num_dict
+    
+    def get_old_plans(self):
+        plan = self.object
+        old_palns = plan.product.product_plan_history.all().order_by('-year')
+        return old_palns
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['avg_monthes'] = self.get_avg_monthes()
+        context['old_palns'] = self.get_old_plans()
+        
+        return context
+
+class NestedPlansDetails(TemplateView):
+    template_name = 'products/nested_plan_details.html'
+    context_object_name = 'nested_plans'
+
+    def get_queryset(self):
+        product_id = self.kwargs.get('pk')
+        product = Product.objects.get(pk = product_id)
+        return NestedPlan.objects.filter(product=product)
+    
+    def get_product(self):
+        product_id = self.kwargs.get('pk')
+        product = Product.objects.get(pk = product_id)
+        return product
+    
+    def get_total_quantity(self):
+        plans = self.get_queryset()
+        total = 0
+        for plan in plans:
+            total += plan.quantity_sum
+        return total
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['nested_plans'] = self.get_queryset()
+        context['total_quantity'] = self.get_total_quantity()
+        context['product'] = self.get_product()
+        return context
+
+class NestedPlanCreate(CreateView):
+    model = NestedPlan
+    form_class = NestedPlanForm  
+    template_name = 'products/plan_create.html'
+
+    def form_valid(self, form):
+        product_id = self.kwargs.get('pk')
+        product = Product.objects.get(id = product_id)
+        form.instance.product = product
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['plan_create_form'] = context.pop('form')  
+        return context
+    
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        return reverse_lazy('product:nested_plan_detail', kwargs={'pk': self.kwargs.get('pk')})
+
+
+class NestedPlanUpdate(UpdateView):
+    model = NestedPlan
+    form_class = NestedPlanUpdateForm  # Optional if you created a custom form
+    template_name = 'products/plan_update.html'  # The template used to render the form
+
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['plan_create_form'] = context.pop('form')  
+        return context
+    
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        return reverse_lazy('product:nested_plan_detail', kwargs={'pk': self.object.product.pk})
+
+class PlanHistoryCreate(CreateView):
+    model = PlanHistory
+    form_class = PlanHistoryCreateForm  
+    template_name = 'products/plan_history_create.html'  
+    
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['plan_history_create_form'] = context.pop('form')  
+        context['product_id'] = self.kwargs.get('pk') 
+
+        return context
+    
+    
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        product_id = self.kwargs.get('pk')
+        product = Product.objects.get(id = product_id)
+        plan = Plan.objects.get(product=product)
+        return reverse_lazy('product:plan_detail', kwargs={'pk': plan.pk})
+
+    def form_valid(self, form):
+
+        product_id = self.kwargs.get('pk')
+        product = Product.objects.get(id = product_id)
+        form.instance.product = product
+
+        return super().form_valid(form)
+    
+# --------- End Plan Section ---------    
+    
+
+    
+
+
+   

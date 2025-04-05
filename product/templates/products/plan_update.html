@@ -1,0 +1,61 @@
+{% extends 'base.html' %} 
+{% load static %} 
+{% load i18n %} 
+{% load bootstrap4%}
+{% block title %} 
+{{product.title}} 
+{% endblock title %} 
+{% block header %}
+Product 
+{% endblock header %} 
+{% block sec_header %} 
+Products 
+{% endblock sec_header %} 
+{% block page %}
+ Product List 
+{% endblock page %}
+{% block content%}
+<div class="row">
+    <div class="col-md-12">
+        <!-- AREA CHART -->
+        <div class="card card-primary">
+        <div class="card-header">
+            <h3 class="card-title">Update Current Plan</h3>
+
+            <div class="card-tools">
+            
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                <i class="fas fa-minus"></i>
+            </button>
+          
+            </div>
+        </div>
+        <div class="card-body" >
+            <div class="row">
+                <div class="col-md-12">
+                    <form method='POST'>
+                        {% csrf_token %}
+                        <div class="card-body">
+                          <div class=" mb-3">
+                            
+                            {% bootstrap_form plan_create_form %}
+                        </div>
+                        </div>
+                        <!-- /.card-body -->
+                        
+                      
+                        <button type="submit" style="width: 100%;" class="btn btn-primary">Update</button>
+                       
+                        
+                      </form>
+                <!-- /.card -->
+                </div>
+            </div>
+        </div>
+        <!-- /.card-body -->
+        </div>
+        <!-- /.card -->
+    </div>
+    
+</div>
+{% endblock content %}
