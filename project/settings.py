@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     # My apps
     'accounts',
     'product',
+    'reports',
     # Installed Apps
     'bootstrap4',
     'django_filters',

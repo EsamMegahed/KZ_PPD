@@ -2,4 +2,4 @@
 /.vscode
 *.pyc
 __pycache__/
-/AdminLTE-3.2.0
+AdminLTE-3.2.0/
