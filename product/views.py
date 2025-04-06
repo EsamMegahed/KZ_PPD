@@ -105,7 +105,14 @@ class ProductDetail(DetailView):
             if form.is_valid():
                 plan = form.cleaned_data['product_plan']
                 try:
-                    return PlanHistory.objects.get(id=plan.id)
+                    data = {}
+                    main_plan = self.get_plan_data()
+                    plan_history = PlanHistory.objects.get(id=plan.id)
+                    data['plan_history'] = plan_history
+                    change = main_plan.quantity_sum - plan_history.quantity_sum_old_plan
+                    ave_rate_precent = round((change / plan_history.quantity_sum_old_plan) * 100,2)
+                    data['ave_rate_precent'] = ave_rate_precent
+                    return data
                 except PlanHistory.DoesNotExist:
                     return None
         return None
@@ -277,14 +284,6 @@ class PlanHistoryCreate(CreateView):
 
         return context
     
-    
-    def get_success_url(self):
-        # Dynamically generate the success URL with the product ID
-        product_id = self.kwargs.get('pk')
-        product = Product.objects.get(id = product_id)
-        plan = Plan.objects.get(product=product)
-        return reverse_lazy('product:plan_detail', kwargs={'pk': plan.pk})
-
     def form_valid(self, form):
 
         product_id = self.kwargs.get('pk')
@@ -293,6 +292,15 @@ class PlanHistoryCreate(CreateView):
 
         return super().form_valid(form)
     
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        product_id = self.kwargs.get('pk')
+        product = Product.objects.get(id = product_id)
+        plan = Plan.objects.get(product=product)
+        return reverse_lazy('product:plan_detail', kwargs={'pk': plan.pk})
+
+    
+ 
 # --------- End Plan Section ---------    
     
 

@@ -309,7 +309,7 @@ class PlanHistory(models.Model):
 
     def __str__(self):
         return str(self.year)
-    
+    @property
     def quantity_sum_old_plan(self):
         data = [
             self.january,

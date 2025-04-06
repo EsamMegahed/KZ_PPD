@@ -184,14 +184,22 @@ Products
                 <div class="col-md-10">
                   <div class="d-flex">
                     <p class="d-flex flex-column">
-                      <span class="text-bold text-lg">820</span>
-                      <span>Visitors Over Time</span>
+                      <span>Current Plan</span>
+                      <span class="text-bold text-lg">{{product.plan_quantity}}</span>
                     </p>
                     <p class="ml-auto d-flex flex-column text-right">
-                      <span class="text-success">
-                        <i class="fas fa-arrow-up"></i> 12.5%
-                      </span>
-                      <span class="text-muted">Since last week</span>
+                      {% if plan_data_history.plan_history %}
+                        {% if plan_data.quantity_sum < plan_data_history.plan_history.quantity %}
+                          <span class="text-danger">
+                            <i class="fas fa-arrow-down"></i> {{plan_data_history.ave_rate_precent}}%
+                          </span>
+                        {% endif %}
+                        {% if plan_data.quantity_sum > plan_data_history.plan_history.quantity %}
+                          <span class="text-success">
+                            <i class="fas fa-arrow-up"></i> {{plan_data_history.ave_rate_precent}}%
+                          </span>
+                        {% endif %}
+                      {% endif %}
                     </p>
                   </div>
                   <div class="chart" style="color: aliceblue;">
@@ -199,8 +207,8 @@ Products
                   </div>
                   <div>
                     
-                    {% if plan_data_history %}
-                        {% if plan_data.quantity_sum < plan_data_history.quantity %} 
+                    {% if plan_data_history.plan_history %}
+                        {% if plan_data.quantity_sum < plan_data_history.plan_history.quantity %} 
                         <div class="info-box mb-3 text-center bg-danger">
                           <div class="info-box-content">
                             <span class="info-box-text text-lg"><i class="fas fa-arrow-down"></i> Low Rate</span>
@@ -208,7 +216,7 @@ Products
                           </div>
                           <!-- /.info-box-content -->
                         </div>
-                        {% elif plan_data.quantity_sum > plan_data_history.quantity %}
+                        {% elif plan_data.quantity_sum > plan_data_history.plan_history.quantity %}
                         <div class="info-box mb-3 text-center bg-success">
                           <div class="info-box-content">
                             <span class="info-box-text text-lg"><i class="fas fa-arrow-up text-lg"></i> High Rate</span>
@@ -216,7 +224,7 @@ Products
                           </div>
                           <!-- /.info-box-content -->
                         </div>
-                        {% elif plan_data.quantity_sum == plan_data_history.quantity %}
+                        {% elif plan_data.quantity_sum == plan_data_history.plan_history.quantity %}
                         <div class="info-box mb-3 text-center bg-secondary">
                           <div class="info-box-content">
                             <span class="info-box-text text-lg"> = Equal Rate</span>
@@ -450,7 +458,7 @@ Products
           ]
         },
         {
-          label: '{{plan_data_history.year|date:"Y"}} ( Total : {{plan_data_history.quantity}} ) ',
+          label: '{{plan_data_history.plan_history.year|date:"Y"}} ( Total : {{plan_data_history.plan_history.quantity}} ) ',
           backgroundColor     : 'rgba(210, 214, 222, 1)',
           borderColor         : 'rgba(210, 214, 222, 1)',
           pointRadius         : false,
@@ -459,18 +467,18 @@ Products
           pointHighlightFill  : '#fff',
           pointHighlightStroke: 'rgba(220,220,220,1)',
           data: [
-          {{plan_data_history.january}},
-          {{plan_data_history.february}},
-          {{plan_data_history.march}},
-          {{plan_data_history.april}},
-          {{plan_data_history.may}},
-          {{plan_data_history.june}},
-          {{plan_data_history.july}},
-          {{plan_data_history.august}},
-          {{plan_data_history.september}},
-          {{plan_data_history.october}},
-          {{plan_data_history.november}},
-          {{plan_data_history.december}},
+          {{plan_data_history.plan_history.january}},
+          {{plan_data_history.plan_history.february}},
+          {{plan_data_history.plan_history.march}},
+          {{plan_data_history.plan_history.april}},
+          {{plan_data_history.plan_history.may}},
+          {{plan_data_history.plan_history.june}},
+          {{plan_data_history.plan_history.july}},
+          {{plan_data_history.plan_history.august}},
+          {{plan_data_history.plan_history.september}},
+          {{plan_data_history.plan_history.october}},
+          {{plan_data_history.plan_history.november}},
+          {{plan_data_history.plan_history.december}},
           ]
         },
        
