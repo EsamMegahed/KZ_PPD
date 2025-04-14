@@ -7,5 +7,6 @@ app_name = "reports"
 
 urlpatterns = [
     # Home
-    path('', product_report, name='report'),
+    path('general/plan', general_plan_report, name='general_plan_report'),
+    path('nested/plan', nested_plan_report, name='nested_plan_report'),
 ]

@@ -118,7 +118,6 @@
               <p>
                 Products
                 <i class="fas fa-angle-left right"></i>
-                <span class="badge badge-info right">6</span>
               </p>
             </a>
             <ul class="nav nav-treeview">
@@ -135,36 +134,24 @@
                 </a>
               </li>
               <li class="nav-item">
-                <a href="pages/layout/top-nav.html" class="nav-link">
+                <a href="{% url 'product:package_size_create' %}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
                   <p>Package sizes</p>
                 </a>
               </li>
+            
               <li class="nav-item">
-                <a href="pages/layout/top-nav.html" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>Plants</p>
-                </a>
-              </li>
-              <li class="nav-item">
-                <a href="pages/layout/top-nav.html" class="nav-link">
+                <a href="{% url 'product:active_ingredint_create' %}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
                   <p>Active ingredints</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="pages/layout/top-nav.html" class="nav-link">
+                <a href="{% url 'product:category_create' %}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
                   <p>Categorys</p>
                 </a>
               </li>
-              <li class="nav-item">
-                <a href="pages/layout/top-nav.html" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>Plants</p>
-                </a>
-              </li>
-              
             </ul>
           </li>
           <li class="nav-item">
@@ -195,9 +182,18 @@
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="{% url 'reports:report' %}" class="nav-link">
+                <a href="{% url 'reports:general_plan_report' %}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
-                  <p>General</p>
+                  <p>General Plan</p>
+                </a>
+              </li>
+             
+            </ul>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="{% url 'reports:nested_plan_report' %}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Package PLan</p>
                 </a>
               </li>
              
@@ -228,6 +224,26 @@
               <i class="nav-icon fas fa-users"></i>
               <p>
                 Users
+                <i class="fas fa-angle-left right"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="pages/tables/simple.html" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Users List</p>
+                </a>
+              </li>
+              
+                </a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link danger" style="color:#e74c3c;">
+              <i class="nav-icon fas fa-exclamation-triangle"></i>
+              <p>
+                Danger Zone
                 <i class="fas fa-angle-left right"></i>
               </p>
             </a>

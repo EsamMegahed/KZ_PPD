@@ -1,4 +1,4 @@
-from .models import Product,PlanHistory,Plan,AgricltureRecords,NestedPlan,ActiveIngredintPercentage
+from .models import Product,PlanHistory,Plan,AgricltureRecords,NestedPlan,ActiveIngredintPercentage,Category,ActiveIngredint,PackageSize
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render,get_object_or_404
@@ -7,11 +7,11 @@ from django.contrib.auth import get_user_model
 from django.views.generic import ListView,DetailView,CreateView,UpdateView,TemplateView
 from django_filters.views import FilterView
 from .fillters import ProductFilter
-from .forms import ProductCreateForm,PlanCreateForm,NestedPlanUpdateForm,PlanHistoryCreateForm,PlanHistoryFormChoice,NestedPlanForm
+from .forms import *
 from django.core.paginator import Paginator
 from .paginators import CustomPaginator
 from django.contrib.auth.mixins import LoginRequiredMixin,PermissionRequiredMixin
-from django.db.models import Count, Avg, Max, Min, Sum, Exists, OuterRef,ExpressionWrapper
+from django.db.models import Count, Avg, Max, Min, Sum, Exists, OuterRef,ExpressionWrapper,Q
 from django.urls import reverse_lazy
 
 User = get_user_model()
@@ -19,39 +19,49 @@ User = get_user_model()
 class HomeView(TemplateView):
     template_name= "home/home_view.html"
 
-    def get_total_products(self):
-        products = Product.objects.aggregate(
-            total_products = Count('id'),
-            total_packages = Sum('plan_quantity'),
-            )
-        return products
-    
-    def total_records(self):
-        products = Product.objects.annotate(
+    def get_products(self):
+        products = Product.objects.all()
+        data = {}
+        data['total_products'] = products.aggregate(total= Count('id'))
+        data['total_packages'] = products.aggregate(total = Sum('plan_quantity'))
+        data['last_updated_product'] = products.order_by('-Updated_at')[:5]
+
+        records_count_add = products.annotate(
             has_record=Exists(AgricltureRecords.objects.filter(product=OuterRef('pk')))
         )
-        total = products.filter(has_record=True).count()
-        return total 
+        data['total_records'] = records_count_add.filter(has_record=True).count()
+        return data
     
+   
     def get_total_users(self):
         users = User.objects.aggregate(
             total_users = Count('id'))
         return users
     
-    def get_last_updated_product(self):
-        products = Product.objects.all().order_by('-Updated_at')[:5]
-        
-        return products
+    def get_total_ingrediant(self):
+        ingredint = ActiveIngredint.objects.aggregate(
+            total = Count('id'))
+        return ingredint
     
+    def get_total_Packages(self):
+        packages = PackageSize.objects.aggregate(
+            total = Count('id'))
+        return packages
     
-
+    def get_total_categories(self):
+        categories = Category.objects.aggregate(
+            total = Count('id'))
+        return categories
+    
     def get_context_data(self, **kwargs):
         # Call the base implementation first to get the default context
         context = super().get_context_data(**kwargs)
-        context['products_aggregation'] = self.get_total_products()
-        context['last_updated_products'] = self.get_last_updated_product()
+        context['products'] = self.get_products()
         context['users'] = self.get_total_users()
-        context['total_records'] = self.total_records()
+        context['total_ingrediant'] = self.get_total_ingrediant()
+        context['total_packages'] = self.get_total_Packages()
+        context['total_categories'] = self.get_total_categories()
+        
         return context
 # --------- End Home Section ---------
 
@@ -289,7 +299,6 @@ class PlanHistoryCreate(CreateView):
         product_id = self.kwargs.get('pk')
         product = Product.objects.get(id = product_id)
         form.instance.product = product
-
         return super().form_valid(form)
     
     def get_success_url(self):
@@ -304,7 +313,142 @@ class PlanHistoryCreate(CreateView):
 # --------- End Plan Section ---------    
     
 
-    
+# --------- Start Active Ingredint Section ---------   
 
+
+
+class ActiveIngredintPercentageCreate(CreateView):
+    model = ActiveIngredintPercentage
+    form_class = ActiveIngredintPercentageCreateForm  
+    template_name = 'products/active_ingradiant_percentage_create.html'  
+    
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['active_ingradint_form'] = context.pop('form')  
+        context['product_id'] = self.kwargs.get('pk') 
+        context['active_ingredints'] = self.get_active_ingredint()
+        return context
+    
+    def form_valid(self, form):
+
+        product_id = self.kwargs.get('pk')
+        product = Product.objects.get(id = product_id)
+        form.instance.product = product
+        
+        return super().form_valid(form)
+    
+    def get_active_ingredint(self):
+        product_id = self.kwargs.get('pk')
+        product = Product.objects.get(id = product_id)
+        ingredients = ActiveIngredintPercentage.objects.filter(product=product)
+        total_sum  = ingredients.aggregate(total_precent = Sum('weight')) 
+        context = {}
+        annotated_ingredients = []
+        for ingredient in ingredients:
+            if total_sum['total_precent']  > 0 :
+                percent = round(100 * ingredient.weight / total_sum['total_precent'] , 3)
+            ingredient.percent = percent
+            annotated_ingredients.append(ingredient)
+            
+        context['total_sum'] = total_sum
+        context['ingredients'] = annotated_ingredients
+        return context
+    
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        product_id = self.kwargs.get('pk')
+        return reverse_lazy('product:active_ingredint_percentage_create', kwargs={'pk': product_id})
+
+
+
+
+
+# --------- End Active Ingredint Section ---------    
 
    
+
+# --------- Start Product Manage Section ---------   
+
+# ----- Start Category -----
+class CategoryCreate(CreateView):
+    model = Category
+    form_class = CategoryCreateForm  
+    template_name = 'product_manage/category_create.html'  
+    
+    
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['category_create_form'] = context.pop('form')  
+        context['categories'] = self.obj_data() 
+
+        return context
+    
+    def obj_data(self):
+        obj = self.model.objects.all().annotate(his_products=Count('category')).order_by('-his_products')
+        return obj
+
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        return reverse_lazy('product:category_create')
+
+# ----- End Category -----
+
+
+
+# ----- Start Active Ingredint -----
+class ActiveIngredintCreate(CreateView):
+    model = ActiveIngredint
+    form_class = ActiveIngredintCreateForm  
+    template_name = 'product_manage/active_ingredint_create.html'  
+    
+    def obj_data(self):
+        obj = self.model.objects.all().annotate(
+            his_products=Count('active_ingredint__product', distinct=True)).order_by('-his_products')
+        return obj
+
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['active_ingredint_create_form'] = context.pop('form')  
+        context['active_ingredints'] = self.obj_data() 
+
+        return context
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        return reverse_lazy('product:active_ingredint_create')
+
+# ----- End Active Ingredint -----
+
+
+
+# ----- Start Package Size -----
+class PackageSizeCreate(CreateView):
+    model = PackageSize
+    form_class = PackageSizeCreateForm  
+    template_name = 'product_manage/package_size_create.html'  
+    
+    
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['package_size_create_form'] = context.pop('form')  
+        context['package_sizes'] = self.obj_data()
+        
+
+        return context
+    
+    def obj_data(self):
+        obj = self.model.objects.all().annotate(his_products=Count('package_size_m2m')).order_by('-his_products')
+        return obj
+    
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        return reverse_lazy('product:package_size_create')
+
+# ----- End Package Size -----
+
+
+# --------- End Product Manage Section ---------   
+

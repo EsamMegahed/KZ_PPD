@@ -1,0 +1,93 @@
+{% extends 'base.html' %} 
+{% load static %} 
+{% load i18n %} 
+{% load bootstrap4%}
+{% block title %} 
+{{product.title}} 
+{% endblock title %} 
+{% block header %}
+Product 
+{% endblock header %} 
+{% block sec_header %} 
+Products 
+{% endblock sec_header %} 
+{% block page %}
+ Product List 
+{% endblock page %}
+{% block content%}
+<div class="card card-primary">
+    <div class="card-header">
+      <h3 class="card-title">Quick Example</h3>
+    </div>
+    <!-- /.card-header -->
+    <!-- form start -->
+    <form method="post">
+        {% csrf_token %}
+        <div class="card-body">
+            <table class="table">
+              <thead>
+                <tr>
+                    
+                </tr>
+                <tr>
+                    <th><input type="checkbox" id="selectAll"></th>
+                    <th>Title</th>
+                    <th>Package</th>
+                    <th>Category</th>
+                    <th>Image</th>
+                    <th>Plan</th>
+
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <div class="row">
+                    <div class="col-sm-12">
+                      {% for month in form.months %}
+                          {{month}}
+                      {% endfor %}
+                    </div>
+                  </div>
+                </tr>
+                {% for product in form.products.field.queryset %}
+                <tr>
+                    <td>
+                        <input type="checkbox" name="products" value="{{ product.id }}" 
+                               id="id_products_{{ forloop.counter0 }}" 
+                               class="item-checkbox">
+                    </td>
+                    <td>{{ product.product }}</td>
+                    <td>{{ product.package_size }}</td>
+                    <td>{{ product.product.category }}</td>
+                    <td>
+                      <img class="direct-chat-img" src="{{product.product.relative_path}}" alt="message user image">
+                    </td>
+                    <td>{{ product.quantity_sum }}</td>
+                    <!-- Add other fields you want to display -->
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <div class="card-footer">
+                <button type="submit" class="btn btn-outline-primary btn-block">Submit</button>
+            </div>
+          </div>
+        
+    </form>
+</div>
+
+
+
+
+
+
+<script>
+    document.getElementById('selectAll').addEventListener('click', function(e) {
+        var checkboxes = document.getElementsByClassName('item-checkbox');
+        for (var i = 0; i < checkboxes.length; i++) {
+            checkboxes[i].checked = e.target.checked;
+        }
+    });
+</script>
+
+{% endblock content %}

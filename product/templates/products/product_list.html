@@ -52,7 +52,7 @@ Product List
         <table class="table">
           <thead>
             <tr>
-              
+              <th>#</th>
               <th>Title</th>
               <th>Category</th>
               <th>Image</th>
@@ -64,6 +64,7 @@ Product List
             {% for product in products %}
             <tr>
               
+              <td>{{ forloop.counter }}</td>
               <td><a href="{% url 'product:product_detail' product.id %}">{{product.title}}</a></td>
               <td>{{product.category}}</td>
              

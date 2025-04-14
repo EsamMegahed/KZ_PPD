@@ -1,14 +1,14 @@
 from django.shortcuts import render
 from product.models import Product
-from .forms import ReportSelectFieldsForm
+from .forms import GeneralPlanReportForm,NestedPlanReportForm
 import csv
 from django.http import HttpResponse
 # Create your views here.
 
 
-def product_report(request):
+def general_plan_report(request):
     if request.method == 'POST':
-        form = ReportSelectFieldsForm(request.POST)
+        form = GeneralPlanReportForm(request.POST)
         if form.is_valid():
             selected_products = form.cleaned_data['products']
             response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
@@ -75,7 +75,53 @@ def product_report(request):
             return response
             
     else:
-        form = ReportSelectFieldsForm()
+        form = GeneralPlanReportForm()
     
     context = {'form':form}
     return render(request, 'test.html', context)
+
+
+
+
+
+def nested_plan_report(request):
+    if request.method == 'POST':
+        form = NestedPlanReportForm(request.POST)
+        if form.is_valid():
+            selected_monthes = form.cleaned_data['months']
+            selected_products = form.cleaned_data['products']
+            response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
+            response['Content-Disposition'] = 'attachment; filename=Product_package_report.csv'
+
+            writer = csv.writer(response)
+
+            row = [filed for filed in selected_monthes]
+
+            row.insert(0,'Product'.ljust(20))
+            row.insert(1,'Package Size')
+            row.insert(2,'Quantity')
+
+            writer.writerow(row)
+
+            for product in selected_products:
+                row = []
+                total = 0
+                
+                for mothe in selected_monthes:
+                    value = getattr(product,mothe)
+                    row.append(value)
+                    total += value
+
+                row.insert(0,product.product.title)
+                row.insert(1,product.package_size)
+                row.insert(2,total)
+             
+                writer.writerow(row)
+
+            return response
+            
+    else:
+        form = NestedPlanReportForm()
+    
+    context = {'form':form}
+    return render(request, 'nested_plan_report.html', context)

@@ -158,3 +158,44 @@ class PlanHistoryFormChoice(forms.Form):
         
         if product:
             self.fields['product_plan'].queryset = PlanHistory.objects.filter(product=product)
+
+
+
+
+class ActiveIngredintPercentageCreateForm(forms.ModelForm):
+
+    class Meta:
+        model = ActiveIngredintPercentage
+        fields = [
+            'active_ingredint',
+            'weight',
+            'unit',
+            ]
+
+
+
+class CategoryCreateForm(forms.ModelForm):
+
+    class Meta:
+        model = Category
+        fields = [
+            'name',
+            ]
+        
+
+class ActiveIngredintCreateForm(forms.ModelForm):
+
+    class Meta:
+        model = ActiveIngredint
+        fields = [
+            'active_ingredint_name',
+            ]
+
+class PackageSizeCreateForm(forms.ModelForm):
+
+    class Meta:
+        model = PackageSize
+        fields = [
+            'package_name',
+            'size',
+            ]

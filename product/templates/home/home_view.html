@@ -24,7 +24,7 @@ Products
         <div class="info-box-content">
           <span class="info-box-text">Total Products</span>
           <span class="info-box-number">
-            {{products_aggregation.total_products}}
+            {{products.total_products.total}}
           </span>
         </div>
         <!-- /.info-box-content -->
@@ -38,7 +38,7 @@ Products
 
         <div class="info-box-content">
           <span class="info-box-text">Current Year Packages</span>
-          <span class="info-box-number">{{products_aggregation.total_packages}}</span>
+          <span class="info-box-number">{{products.total_packages.total}}</span>
         </div>
         <!-- /.info-box-content -->
       </div>
@@ -55,7 +55,7 @@ Products
 
         <div class="info-box-content">
           <span class="info-box-text">Registered Products</span>
-          <span class="info-box-number">{{total_records}}</span>
+          <span class="info-box-number">{{products.total_records}}</span>
         </div>
         <!-- /.info-box-content -->
       </div>
@@ -247,7 +247,7 @@ Products
               </tr>
               </thead>
               <tbody>
-                {% for product in last_updated_products %}
+                {% for product in products.last_updated_product %}
                   <tr>
                     <td><a href="{% url 'product:product_detail' product.id %}">{{product.title}}</a></td>
                     <td>{{product.category}}</td>
@@ -282,31 +282,31 @@ Products
     <div class="col-md-4">
       <!-- Info Boxes Style 2 -->
       <div class="info-box mb-3 bg-warning">
-        <span class="info-box-icon"><i class="fas fa-tag"></i></span>
+        <span class="info-box-icon"><i class="fas fa-shopping-cart"></i></span>
 
         <div class="info-box-content">
-          <span class="info-box-text">Inventory</span>
-          <span class="info-box-number">5,200</span>
+          <span class="info-box-text">Packages Size</span>
+          <span class="info-box-number">{{total_packages.total}}</span>
         </div>
         <!-- /.info-box-content -->
       </div>
-      <!-- /.info-box -->
+      <!-- /.info-box --> 
       <div class="info-box mb-3 bg-success">
-        <span class="info-box-icon"><i class="far fa-heart"></i></span>
+        <span class="info-box-icon"><i class="fa fa-flask"></i></span>
 
         <div class="info-box-content">
-          <span class="info-box-text">Mentions</span>
-          <span class="info-box-number">92,050</span>
+          <span class="info-box-text">Active Ingrediants</span>
+          <span class="info-box-number">{{total_ingrediant.total}}</span>
         </div>
         <!-- /.info-box-content -->
       </div>
       <!-- /.info-box -->
       <div class="info-box mb-3 bg-danger">
-        <span class="info-box-icon"><i class="fas fa-cloud-download-alt"></i></span>
+        <span class="info-box-icon"><i class="fas fa-list-alt"></i></span>
 
         <div class="info-box-content">
-          <span class="info-box-text">Downloads</span>
-          <span class="info-box-number">114,381</span>
+          <span class="info-box-text">Categories</span>
+          <span class="info-box-number">{{total_categories.total}}</span>
         </div>
         <!-- /.info-box-content -->
       </div>

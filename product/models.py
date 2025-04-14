@@ -23,8 +23,6 @@ class Category(models.Model):
 
 class ActiveIngredint(models.Model):
     active_ingredint_name = models.CharField(_("Active Ingredint Name"),max_length=250)
-    
-
     def __str__(self):
         return self.active_ingredint_name
 
@@ -37,7 +35,7 @@ class ActiveIngredintPercentage(models.Model):
     unit = models.CharField(_("Active Ingredint Unit"),choices=ACTIVE_INGRADINT_UNIT_CHOICES,max_length=250)
 
     def __str__(self):
-        return f'{self.active_ingredint} | {self.weight} | Gram'
+        return f'{self.product} | {self.active_ingredint} | {self.weight} | Gram'
     
     def save(self, **kwargs):
         if self.unit == 'kilo grams':
@@ -235,7 +233,7 @@ class NestedPlan(models.Model):
     package_size = models.ForeignKey(PackageSize,related_name='package_nested_plan',on_delete=models.SET_NULL,null=True)
    
     def __str__(self):
-        return str(f"{self.quantity_sum} For {self.package_size}")
+        return str(f"{self.product} | {self.quantity_sum} For {self.package_size}")
     
     @property
     def quantity_sum(self):
@@ -330,7 +328,7 @@ class PlanHistory(models.Model):
         return int(quantity)
     
     def save(self, **kwargs):
-        self.quantity = self.quantity_sum_old_plan()
+        self.quantity = self.quantity_sum_old_plan
         product = Product.objects.get(pk=self.product.pk)
         product.save()
         super().save(**kwargs)
