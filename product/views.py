@@ -32,6 +32,22 @@ class HomeView(TemplateView):
         data['total_records'] = records_count_add.filter(has_record=True).count()
         return data
     
+    def get_chart_plan_data(self):
+        values = {}
+        plan_query = Plan.objects.all()
+        values['januray'] = plan_query.aggregate(value = Sum('january'))
+        values['february'] = plan_query.aggregate(value = Sum('february'))
+        values['march'] = plan_query.aggregate(value = Sum('march'))
+        values['april'] = plan_query.aggregate(value = Sum('april'))
+        values['may'] = plan_query.aggregate(value = Sum('may'))
+        values['june'] = plan_query.aggregate(value = Sum('june'))
+        values['july'] = plan_query.aggregate(value = Sum('july'))
+        values['august'] = plan_query.aggregate(value = Sum('august'))
+        values['september'] = plan_query.aggregate(value = Sum('september'))
+        values['october'] = plan_query.aggregate(value = Sum('october'))
+        values['november'] = plan_query.aggregate(value = Sum('november'))
+        values['december'] = plan_query.aggregate(value = Sum('december'))
+        return values
    
     def get_total_users(self):
         users = User.objects.aggregate(
@@ -61,6 +77,7 @@ class HomeView(TemplateView):
         context['total_ingrediant'] = self.get_total_ingrediant()
         context['total_packages'] = self.get_total_Packages()
         context['total_categories'] = self.get_total_categories()
+        context['plan_data'] = self.get_chart_plan_data()
         
         return context
 # --------- End Home Section ---------
