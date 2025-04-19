@@ -136,8 +136,8 @@ class ProductDetail(DetailView):
                     main_plan = self.get_plan_data()
                     plan_history = PlanHistory.objects.get(id=plan.id)
                     data['plan_history'] = plan_history
-                    change = main_plan.quantity_sum - plan_history.quantity_sum_old_plan
-                    ave_rate_precent = round((change / plan_history.quantity_sum_old_plan) * 100,2)
+                    change = main_plan.quantity_sum - plan_history.quantity_sum
+                    ave_rate_precent = round((change / plan_history.quantity_sum) * 100,2)
                     data['ave_rate_precent'] = ave_rate_precent
                     return data
                 except PlanHistory.DoesNotExist:

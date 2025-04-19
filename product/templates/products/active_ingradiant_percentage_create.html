@@ -33,7 +33,6 @@ Products
                                     <th style="width: 10px">#</th>
                                     <th>Material</th>
                                     <th>Weight</th>
-                                    <th >Label</th>
                                     <th style="width: 40px">Label</th>
                                   </tr>
                             </thead>
@@ -42,12 +41,13 @@ Products
                                 <tr>
                                     <td>{{ forloop.counter }}</td>
                                     <td>{{active_ingredint.active_ingredint}}</td>
-                                    <td>{{active_ingredint.weight}} Gram</td>
-                                    <td>
+                                    <td>{{active_ingredint.weight}} </td>
+                                    <td>{{active_ingredint.unit}} </td>
+                                    {% comment %} <td>
                                     <div class="progress progress-xs">
                                         <div class="progress-bar progress-bar-danger" style="width: {{active_ingredint.percent}}%"></div>
                                     </div>
-                                    </td>
+                                    </td> {% endcomment %}
                                     <td><span class="badge bg-warning">{{active_ingredint.percent}}%</span></td>
                                 </tr>
                                 {% endfor %}

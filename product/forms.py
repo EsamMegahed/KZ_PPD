@@ -66,9 +66,9 @@ class PlanCreateForm(forms.ModelForm):
         model = Plan
         fields = [
             'year',
-            'Description',
-            
+            'description',
             ]
+        
 class NestedPlanForm(forms.ModelForm):
     class Meta:
         model = NestedPlan
@@ -129,7 +129,7 @@ class PlanHistoryCreateForm(forms.ModelForm):
         model = PlanHistory
         fields = [
             'year',
-            'Description',
+            'description',
             'january',
             'february',
             'march',

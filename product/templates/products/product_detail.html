@@ -36,6 +36,7 @@ Products
         >
         <h2 class="my-3">{{product.title}}</h2>
         <h3 class="my-3">{{product.sub_title}}</h3>
+        <h3 class="my-3">{{product.plan_quantity}}</h3>
         <p>{{product.description|linebreaks}}</p>
 
      
@@ -57,7 +58,6 @@ Products
                   <th style="width: 10px">#</th>
                   <th>Material</th>
                   <th>Weight</th>
-                  <th >Label</th>
                   <th style="width: 40px">Label</th>
                 </tr>
               </thead>
@@ -67,11 +67,11 @@ Products
                     <td>{{ forloop.counter }}</td>
                     <td>{{active_ingredint.active_ingredint}}</td>
                     <td>{{active_ingredint.weight}} Gram</td>
-                    <td>
+                    {% comment %} <td>
                       <div class="progress progress-xs">
                         <div class="progress-bar progress-bar-danger" style="width: {{active_ingredint.percent}}%"></div>
                       </div>
-                    </td>
+                    </td> {% endcomment %}
                     <td><span class="badge bg-warning">{{active_ingredint.percent}}%</span></td>
                   </tr>
                 {% endfor %}
