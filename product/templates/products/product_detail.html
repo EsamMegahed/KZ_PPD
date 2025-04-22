@@ -315,9 +315,10 @@ Products
 
       <div class="card-tools">
         <div class="btn-group">
-          <button type="button" class="btn btn-tool">
-            <i class="fas fa-wrench"></i>
-          </button>
+          <div class="">
+            <a href="{% url 'product:product_file_create' product.id %}" class="btn btn-sm btn-primary">Add files</a>
+            <a href="{% url 'product:agriclture_records_create' product.id %}" class="btn btn-sm btn-warning">Add Record</a>
+          </div>
         </div>
         <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Collapse">
           <i class="fas fa-minus"></i>
@@ -330,44 +331,7 @@ Products
     <div class="card-body" style="text-align: right; direction: rtl">
       <div class="row">
         <div class="col-12 col-md-12 col-lg-8 order-2 order-md-1">
-          <div class="row">
-            <div class="col-12 col-sm-4">
-              <div class="info-box bg-light">
-                <div class="info-box-content">
-                  <span class="info-box-text text-center text-muted"
-                    >Total Package For This Year</span
-                  >
-                  <span class="info-box-number text-center text-muted mb-0"
-                    >{{product.plan_quantity}}</span
-                  >
-                </div>
-              </div>
-            </div>
-            <div class="col-12 col-sm-4">
-              <div class="info-box bg-light">
-                <div class="info-box-content">
-                  <span class="info-box-text text-center text-muted"
-                    >Total Files</span
-                  >
-                  <span class="info-box-number text-center text-muted mb-0"
-                    >2000</span
-                  >
-                </div>
-              </div>
-            </div>
-            <div class="col-12 col-sm-4">
-              <div class="info-box bg-light">
-                <div class="info-box-content">
-                  <span class="info-box-text text-center text-muted"
-                    >Total Old Plans</span
-                  >
-                  <span class="info-box-number text-center text-muted mb-0"
-                    >20</span
-                  >
-                </div>
-              </div>
-            </div>
-          </div>
+          
           <div class="row">
             <div class="col-12">
               <h4>Records</h4>
@@ -375,11 +339,22 @@ Products
                 <div class="post">
                   <p>
                     <a href="{{record.image.url}}" class="link-black text-lg">
-                      
                       <i class="far fa-fw fa-image"></i> {{record.record_name}}
                     </a>
                   </p>
-                
+                  <div class="row">
+                    <div class="col-md-6 text-right">
+                        <h6>
+                            <i class="far fa-fw fa-calendar"></i> Start Date : {{record.start_date|date:"Y-m-d"}}
+                        </h6>
+                    </div>
+                    <div class="col-md-6 text-right">
+                        <h6>
+                            <i class="far fa-fw fa-calendar"></i> End Date : {{record.end_date|date:"Y-m-d"}}
+                        </h6>
+                    </div>
+                  </div>
+                  
                   <div class="card-body">
                     <img class="img-fluid pad" src="{{record.image.url}}" alt="Photo">
                   </div>

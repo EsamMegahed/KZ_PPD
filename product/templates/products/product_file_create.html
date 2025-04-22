@@ -1,0 +1,80 @@
+{% extends 'base.html' %} 
+{% load static %} 
+{% load i18n %} 
+{% load bootstrap4%}
+{% block title %} 
+{{product.title}} 
+{% endblock title %} 
+{% block header %}
+Product 
+{% endblock header %} 
+{% block sec_header %} 
+Products 
+{% endblock sec_header %} 
+{% block page %}
+ Product List 
+{% endblock page %}
+{% block content%}
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-6">
+                <!-- general form elements -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">{% translate 'Saved Files' %}</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body p-0">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th style="width: 10px">#</th>
+                                    <th>File</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for file in saved_files %}
+                                <tr>
+                                    <td>{{ forloop.counter }}.</td>
+                                    <td>
+                                        <a href="{{file.relative_path}}" class="btn-link text-primary text-lg">
+                                            <i class="far fa-fw fa-file"></i>
+                                            {{file.file_name}}
+                                        </a>
+                                    </td>                                   
+                                    
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- /.card-body -->
+                </div>
+                <!-- /.card -->
+            </div>
+            <div class="col-md-6">
+                <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">{% translate 'Add New File' %}</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <!-- form start -->
+                    <form method='post' enctype="multipart/form-data" style="text-align: right;direction: rtl;">
+                        {% csrf_token %}
+                        <div class="card-body">
+                            {% bootstrap_form product_file_form %}
+                        </div>
+                        <!-- /.card-body -->
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary">{% translate 'Submit' %}</button>
+                        </div>
+                    </form>
+                </div>
+             
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock content %}

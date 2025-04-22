@@ -357,8 +357,7 @@ class ActiveIngredintPercentageCreate(CreateView):
     
     def get_active_ingredint(self):
         product_id = self.kwargs.get('pk')
-        product = Product.objects.get(id = product_id)
-        ingredients = ActiveIngredintPercentage.objects.filter(product=product)
+        ingredients = ActiveIngredintPercentage.objects.filter(product__pk=product_id)
         total_sum  = ingredients.aggregate(total_precent = Sum('weight')) 
         context = {}
         annotated_ingredients = []
@@ -378,12 +377,78 @@ class ActiveIngredintPercentageCreate(CreateView):
         return reverse_lazy('product:active_ingredint_percentage_create', kwargs={'pk': product_id})
 
 
-
-
-
 # --------- End Active Ingredint Section ---------    
 
-   
+
+# --------- Start Agriclture Records Section ---------   
+
+class AgricltureRecordsCreate(CreateView):
+    model = AgricltureRecords
+    form_class = AgricltureRecordsCreateForm  
+    template_name = 'products/agriclture_records_create.html'  
+
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['agriclture_records_form'] = context.pop('form')  
+        context['product_id'] = self.kwargs.get('pk') 
+        context['saved_records'] = self.saved_records()
+        return context
+
+    def form_valid(self, form):
+        product_id = self.kwargs.get('pk')
+        product = Product.objects.get(id = product_id)
+        form.instance.product = product
+        return super().form_valid(form)
+    
+    def saved_records(self):
+        product_id = self.kwargs.get('pk')
+        records = AgricltureRecords.objects.filter(product__pk=product_id)
+        return records
+
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        product_id = self.kwargs.get('pk')
+        return reverse_lazy('product:agriclture_records_create', kwargs={'pk': product_id})
+
+# --------- End Agriclture Records Section ---------   
+
+
+# --------- Start Product Files Section ---------  
+
+class ProductFileCreate(CreateView):
+    model = ProductFile
+    form_class = ProductFileCreateForm  
+    template_name = 'products/product_file_create.html'  
+
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['product_file_form'] = context.pop('form')  
+        context['product_id'] = self.kwargs.get('pk') 
+        context['saved_files'] = self.saved_files()
+        return context
+
+    def form_valid(self, form):
+        product_id = self.kwargs.get('pk')
+        product = Product.objects.get(id = product_id)
+        form.instance.product = product
+        return super().form_valid(form)
+    
+    def saved_files(self):
+        product_id = self.kwargs.get('pk')
+        records = ProductFile.objects.filter(product__pk=product_id)
+        return records
+
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        product_id = self.kwargs.get('pk')
+        return reverse_lazy('product:product_file_create', kwargs={'pk': product_id})
+
+
+
+# --------- End Product Files Section ---------  
+
 
 # --------- Start Product Manage Section ---------   
 

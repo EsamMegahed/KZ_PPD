@@ -17,7 +17,7 @@ Products
 {% block content%}
 <div class="card card-primary">
     <div class="card-header">
-      <h3 class="card-title">Quick Example</h3>
+      <h3 class="card-title">Package Report</h3>
     </div>
     <!-- /.card-header -->
     <!-- form start -->
@@ -27,7 +27,18 @@ Products
             <table class="table">
               <thead>
                 <tr>
+                  <div class="row">
+                      {% for month in form.months %}
+                        <div class="col-sm-2">
+                          <label class="btn btn-primary active">
+                            <div style='width:150px'>
+                             {{month}}
+                            </div>
+                          </label>
+                        </div>
+                      {% endfor %}
                     
+                  </div>
                 </tr>
                 <tr>
                     <th><input type="checkbox" id="selectAll"></th>
@@ -40,15 +51,7 @@ Products
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <div class="row">
-                    <div class="col-sm-12">
-                      {% for month in form.months %}
-                          {{month}}
-                      {% endfor %}
-                    </div>
-                  </div>
-                </tr>
+                
                 {% for product in form.products.field.queryset %}
                 <tr>
                     <td>
@@ -69,7 +72,9 @@ Products
               </tbody>
             </table>
             <div class="card-footer">
-                <button type="submit" class="btn btn-outline-primary btn-block">Submit</button>
+              <button type="submit" class="btn btn-outline-success btn-block" >
+                <i class="fas fa-download"></i> Generate CSV
+              </button>
             </div>
           </div>
         

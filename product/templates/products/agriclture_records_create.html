@@ -1,0 +1,100 @@
+{% extends 'base.html' %} 
+{% load static %} 
+{% load i18n %} 
+{% load bootstrap4%}
+{% block title %} 
+{{product.title}} 
+{% endblock title %} 
+{% block header %}
+Product 
+{% endblock header %} 
+{% block sec_header %} 
+Products 
+{% endblock sec_header %} 
+{% block page %}
+ Product List 
+{% endblock page %}
+{% block content%}
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-9">
+                <!-- general form elements -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">{% translate 'Saved Records' %}</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body p-0">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in saved_records %}
+                                <tr>
+                                    <td>{{ forloop.counter }}.</td>
+                                    <td>
+                                        <div class="post">
+                                            <p>
+                                              <a href="{{record.image.url}}" class="link-black text-lg">
+                                                <i class="far fa-fw fa-image"></i> {{record.record_name}}
+                                              </a>
+                                            </p>
+                                            <div class="row">
+                                                <div class="col-md-6 text-left">
+                                                    <h6>
+                                                        <i class="far fa-fw fa-calendar"></i> Start Date 
+                                                        {{record.start_date|date:"Y-m-d"}}
+                                                    </h6>
+                                                </div>
+                                                <div class="col-md-6 text-left">
+                                                    <h6>
+                                                        <i class="far fa-fw fa-calendar"></i> End Date 
+                                                        {{record.end_date|date:"Y-m-d"}}
+                                                    </h6>
+                                                </div>
+                                            </div>
+                                            <div class="card-body">
+                                              <img class="img-fluid pad" src="{{record.image.url}}" alt="Photo">
+                                            </div>
+                                        </div>
+                                    </td>                                   
+                                    
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- /.card-body -->
+                </div>
+                <!-- /.card -->
+            </div>
+            <div class="col-md-3">
+                <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">{% translate 'Add New Record' %}</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <!-- form start -->
+                    <form method='post' enctype="multipart/form-data" style="text-align: right;direction: rtl;">
+                        {% csrf_token %}
+                        <div class="card-body">
+                            {% bootstrap_form agriclture_records_form %}
+                        </div>
+                        <!-- /.card-body -->
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary">{% translate 'Submit' %}</button>
+                        </div>
+                    </form>
+                </div>
+             
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock content %}

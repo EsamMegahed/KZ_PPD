@@ -199,3 +199,34 @@ class PackageSizeCreateForm(forms.ModelForm):
             'package_name',
             'size',
             ]
+        
+
+class AgricltureRecordsCreateForm(forms.ModelForm):
+    start_date = forms.DateField(
+        label=_('Date Of Start'),
+        required=True,
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        input_formats=["%Y-%m-%d"],)
+    
+    end_date = forms.DateField(
+        label=_('Date Of End'),
+        required=True,
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        input_formats=["%Y-%m-%d"],)
+    
+    class Meta:
+        model = AgricltureRecords
+        fields = [
+            'record_name',
+            'image',
+            'start_date',
+            'end_date',
+        ]
+
+class ProductFileCreateForm(forms.ModelForm):
+    class Meta:
+        model = ProductFile
+        fields = [
+            'file_name',
+            'file',
+        ]

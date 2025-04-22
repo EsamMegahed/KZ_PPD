@@ -24,7 +24,12 @@ urlpatterns = [
     path('plan/history/create/<int:pk>', PlanHistoryCreate.as_view(), name='plan_history_create'),
     # Active Ingredint Percentage 
     path('active/ingredint/percentage/create/<int:pk>', ActiveIngredintPercentageCreate.as_view(), name='active_ingredint_percentage_create'),
-
+    # Agriclture Records 
+    path('agriclture_records/create/<int:pk>', AgricltureRecordsCreate.as_view(), name='agriclture_records_create'),
+    
+    # Product Files
+    path('files/create/<int:pk>', ProductFileCreate.as_view(), name='product_file_create'),
+    
     # --- Product Manage ---
 
     # Category

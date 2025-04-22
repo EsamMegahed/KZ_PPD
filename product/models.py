@@ -67,6 +67,8 @@ class AgricltureRecords(models.Model):
                                       ['png', 'jpg', 'webp', 'apng', 'avif', 'jpeg']
                                       )])
     product = models.ForeignKey('Product',related_name='agriclture_records',on_delete=models.SET_NULL,null=True)
+    start_date = models.DateField(null=True,blank=True)
+    end_date = models.DateField(null=True,blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     Updated_at = models.DateTimeField(auto_now=True)
 
@@ -84,15 +86,13 @@ class AgricltureRecords(models.Model):
     
     
 def product_file_upload_path(instance, filename):
-    # Assuming you have a ForeignKey to a Product model
-    
-    # instance.product.title will be used to create a folder for each product
+
     return f'Product_Files/{instance.product.title}/{filename}'
 
 
 class ProductFile(models.Model):
     file_name = models.CharField(_("File Name"),max_length=100)
-    file = models.FileField(upload_to=product_file_upload_path,blank=True,null=True)
+    file = models.FileField(upload_to=product_file_upload_path)
     product = models.ForeignKey('Product',related_name='product_file',on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
     Updated_at = models.DateTimeField(auto_now=True)
@@ -105,9 +105,10 @@ class ProductFile(models.Model):
         return self.file_name
     
     def save(self, **kwargs):
+        super().save(**kwargs)
         product = Product.objects.get(pk=self.product.pk)
         product.save()
-        super().save(**kwargs)
+        
 
 class BasePlan(models.Model):
     january = models.PositiveIntegerField(_("January"),default=0,null=True,blank=True)
@@ -203,7 +204,7 @@ class Plan(BasePlan):
 class NestedPlan(BasePlan):
     product = models.ForeignKey('Product',related_name='product_nested_plan',on_delete=models.CASCADE)
     package_size = models.ForeignKey(PackageSize,related_name='package_nested_plan',on_delete=models.SET_NULL,null=True)
-
+    has_record = models.BooleanField(default=False)
     def __str__(self):
         return str(f"{self.product} | {self.quantity_sum} For {self.package_size}")
     
@@ -259,6 +260,7 @@ class Product(models.Model):
     package_size = models.ManyToManyField(PackageSize,related_name='package_size_m2m',blank=True)
     plan_quantity= models.IntegerField(_("Plan Quantity"),default=0,blank=True,null=True)
     plan_description = models.TextField(_("Plan Description"),blank=True,null=True)
+    has_record = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     Updated_at = models.DateTimeField(auto_now=True)
 

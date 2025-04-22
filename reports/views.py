@@ -18,7 +18,6 @@ def general_plan_report(request):
             writer.writerow([
                 'Title'.ljust(20).rjust(10),
                 'Category'.ljust(20),
-                'Total',
                 'january',
                 'february',
                 'march',
@@ -31,6 +30,7 @@ def general_plan_report(request):
                 'october',
                 'november',
                 'december',
+                'Total',
             ])
 
             for  product in selected_products:
@@ -38,7 +38,6 @@ def general_plan_report(request):
                     writer.writerow([
                     product.title,
                     product.category,
-                    product.plan_quantity,
                     product.product_plan.january,
                     product.product_plan.february,
                     product.product_plan.march,
@@ -51,25 +50,26 @@ def general_plan_report(request):
                     product.product_plan.october,
                     product.product_plan.november,
                     product.product_plan.december,
+                    product.plan_quantity,
                     ])
 
                 else :
                     writer.writerow([
                     product.title,
                     product.category,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
                     product.plan_quantity,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
                     ])
                     
             return response
@@ -78,7 +78,7 @@ def general_plan_report(request):
         form = GeneralPlanReportForm()
     
     context = {'form':form}
-    return render(request, 'test.html', context)
+    return render(request, 'general.html', context)
 
 
 
@@ -99,7 +99,7 @@ def nested_plan_report(request):
 
             row.insert(0,'Product'.ljust(20))
             row.insert(1,'Package Size')
-            row.insert(2,'Quantity')
+            row.insert(len(row),'Quantity')
 
             writer.writerow(row)
 
@@ -114,7 +114,7 @@ def nested_plan_report(request):
 
                 row.insert(0,product.product.title)
                 row.insert(1,product.package_size)
-                row.insert(2,total)
+                row.insert(len(row),total)
              
                 writer.writerow(row)
 
