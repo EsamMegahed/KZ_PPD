@@ -2,10 +2,11 @@ from django.shortcuts import render
 from product.models import Product
 from .forms import GeneralPlanReportForm,NestedPlanReportForm
 import csv
+from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 # Create your views here.
 
-
+@login_required
 def general_plan_report(request):
     if request.method == 'POST':
         form = GeneralPlanReportForm(request.POST)
@@ -80,10 +81,7 @@ def general_plan_report(request):
     context = {'form':form}
     return render(request, 'general.html', context)
 
-
-
-
-
+@login_required
 def nested_plan_report(request):
     if request.method == 'POST':
         form = NestedPlanReportForm(request.POST)

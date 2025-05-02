@@ -86,6 +86,7 @@ class NestedPlanForm(forms.ModelForm):
             'november',
             'december',
             'package_size',
+            'is_has_record',
             ]
         
 class NestedPlanUpdateForm(forms.ModelForm):
@@ -104,6 +105,7 @@ class NestedPlanUpdateForm(forms.ModelForm):
             'october',
             'november',
             'december',
+            'is_has_record',
             ]
 
 

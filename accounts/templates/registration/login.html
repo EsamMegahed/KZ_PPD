@@ -1,0 +1,50 @@
+
+{% extends 'accounts_base.html' %}
+{% load static %}
+{% load i18n %} 
+{% load bootstrap4 %}
+
+{% block title %}
+Login
+{% endblock title %}
+
+{% block content %}
+
+<div class="login-box">
+ 
+  <div class="card">
+    <div class="card-body login-card-body">
+      <p class="login-box-msg">Sign in to start your session</p>
+      {% if form.errors %}
+        <p>Your username and password didn't match. Please try again.</p>
+        {% endif %}
+
+        {% if next %}
+        {% if user.is_authenticated %}
+        <p>Your account doesn't have access to this page. To proceed,
+          please login with an account that has access.</p>
+        {% else %}
+        <p>Please login to see this page.</p>
+        {% endif %}
+        {% endif %}
+      <form method="post" action="{% url 'login' %}" style="text-align: right;direction: rtl;">
+        {% csrf_token %}
+        {% bootstrap_form form %}
+        <div style="text-align: center;">
+          <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        </div>
+
+        <input type="hidden" name="next" value="{{ next }}">
+      </form>
+      <div class="social-auth-links text-center mb-3">
+  
+      </div>
+      <!-- /.social-auth-links -->
+      <p class="mb-0">
+        <a href="{% url 'accounts:register' %}" class="text-center">Register a new membership</a>
+      </p>
+    </div>
+    <!-- /.login-card-body -->
+  </div>
+</div>
+{% endblock content %}

@@ -45,13 +45,18 @@
     
     <!-- Right navbar links -->
     <ul class="navbar-nav ml-auto">
-      
+      {% if request.user.is_authenticated %}
       <li class="nav-item d-none d-sm-inline-block">
-        <a href="../../index3.html" class="nav-link"><button type="button" class="btn btn-block btn-primary  btn-sm">LogIn</button></a>
+        <form action="{% url 'logout' %}" method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-block btn-danger btn-sm">Logout</button>
+        </form>
       </li>
+      {% else %}
       <li class="nav-item d-none d-sm-inline-block">
-        <a href="../../index3.html" class="nav-link"><button type="button" class="btn btn-block btn-danger btn-sm">Logout</button></a>
+        <a href="{% url 'login' %}" class="nav-link"><button type="button" class="btn btn-block btn-primary  btn-sm">LogIn</button></a>
       </li>
+      {% endif %}
       <li class="nav-item">
         <a class="nav-link" data-widget="fullscreen" href="#" role="button">
           <i class="fas fa-expand-arrows-alt"></i>
@@ -66,7 +71,7 @@
   <!-- Main Sidebar Container -->
   <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
-    <a href="#" class="brand-link">
+    <a href="{% url 'product:home' %}" class="brand-link">
       <img src="{% static 'dashboard/images/logo/kz_logo.jpg'%}" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
       <span class="brand-text font-weight-bold">K<span style="color: #39b54a;">Z</span> PPD</span>
     </a>
@@ -75,19 +80,16 @@
     <div class="sidebar">
       <!-- Sidebar user panel (optional) -->
       <div class="user-panel mt-3 pb-3 mb-3 d-flex">
-       
-        
         <div class="image">
-          <img src="{% static 'dashboard/images/user/defualt_user.png'%}" class="img-circle elevation-2" alt="User Image">
+          <img src="{{request.user.image_URL}}" class="img-circle elevation-2" alt="User Image">
         </div>
         <div class="info">
-          <a href="#" class="d-block">{{request.user|capfirst}}</a>
+          <a href="{% url 'accounts:profile' request.user.pk%}" class="d-block">{{request.user|capfirst}}</a>
         </div>
       </div>
-      
-     
 
       <!-- Sidebar Menu -->
+      {% if  request.user.role %}
       <nav class="mt-2">
         <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
           <!-- Add icons to the links using the .nav-icon class
@@ -252,6 +254,7 @@
     
         </ul>
       </nav>
+      {% endif %}
       <!-- /.sidebar-menu -->
     </div>
     <!-- /.sidebar -->

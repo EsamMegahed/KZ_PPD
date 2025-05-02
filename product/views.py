@@ -1,6 +1,4 @@
 from .models import Product,PlanHistory,Plan,AgricltureRecords,NestedPlan,ActiveIngredintPercentage,Category,ActiveIngredint,PackageSize
-from django.shortcuts import render
-from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render,get_object_or_404
 from django.urls import reverse
 from django.contrib.auth import get_user_model
@@ -8,45 +6,56 @@ from django.views.generic import ListView,DetailView,CreateView,UpdateView,Templ
 from django_filters.views import FilterView
 from .fillters import ProductFilter
 from .forms import *
-from django.core.paginator import Paginator
-from .paginators import CustomPaginator
 from django.contrib.auth.mixins import LoginRequiredMixin,PermissionRequiredMixin
-from django.db.models import Count, Avg, Max, Min, Sum, Exists, OuterRef,ExpressionWrapper,Q
+from django.db.models import Count, Sum, Exists, OuterRef
 from django.urls import reverse_lazy
 
 User = get_user_model()
 # --------- Start Home Section ---------
-class HomeView(TemplateView):
+class HomeView(LoginRequiredMixin,TemplateView):
     template_name= "home/home_view.html"
 
     def get_products(self):
         products = Product.objects.all()
-        data = {}
-        data['total_products'] = products.aggregate(total= Count('id'))
-        data['total_packages'] = products.aggregate(total = Sum('plan_quantity'))
-        data['last_updated_product'] = products.order_by('-Updated_at')[:5]
+        products_data = {}
+        products_data['total_products'] = products.aggregate(total= Count('id'))
+        products_data['total_packages'] = products.aggregate(total = Sum('plan_quantity'))
+        products_data['last_updated_product'] = products.order_by('-Updated_at')[:5]
 
         records_count_add = products.annotate(
             has_record=Exists(AgricltureRecords.objects.filter(product=OuterRef('pk')))
         )
-        data['total_records'] = records_count_add.filter(has_record=True).count()
-        return data
+        products_data['total_records'] = records_count_add.filter(has_record=True).count()
+        return products_data
     
     def get_chart_plan_data(self):
         values = {}
-        plan_query = Plan.objects.all()
-        values['januray'] = plan_query.aggregate(value = Sum('january'))
-        values['february'] = plan_query.aggregate(value = Sum('february'))
-        values['march'] = plan_query.aggregate(value = Sum('march'))
-        values['april'] = plan_query.aggregate(value = Sum('april'))
-        values['may'] = plan_query.aggregate(value = Sum('may'))
-        values['june'] = plan_query.aggregate(value = Sum('june'))
-        values['july'] = plan_query.aggregate(value = Sum('july'))
-        values['august'] = plan_query.aggregate(value = Sum('august'))
-        values['september'] = plan_query.aggregate(value = Sum('september'))
-        values['october'] = plan_query.aggregate(value = Sum('october'))
-        values['november'] = plan_query.aggregate(value = Sum('november'))
-        values['december'] = plan_query.aggregate(value = Sum('december'))
+        plan_query = Plan.objects.aggregate(
+            january = Sum('january'),
+            february=Sum('february'),
+            march=Sum('march'),
+            april=Sum('april'),
+            may=Sum('may'),
+            june=Sum('june'),
+            july=Sum('july'),
+            august=Sum('august'),
+            september=Sum('september'),
+            october=Sum('october'),
+            november=Sum('november'),
+            december=Sum('december'),
+        )
+        values['january'] = plan_query.get('january')
+        values['february'] = plan_query.get('february')
+        values['march'] = plan_query.get('march')
+        values['april'] = plan_query.get('april')
+        values['may'] = plan_query.get('may')
+        values['june'] = plan_query.get('june')
+        values['july'] = plan_query.get('july')
+        values['august'] = plan_query.get('august')
+        values['september'] = plan_query.get('september')
+        values['october'] = plan_query.get('october')
+        values['november'] = plan_query.get('november')
+        values['december'] = plan_query.get('december')
         return values
    
     def get_total_users(self):
@@ -84,7 +93,7 @@ class HomeView(TemplateView):
 
 # --------- Start Product Section ---------
 
-class ProductCreate(CreateView):
+class ProductCreate(LoginRequiredMixin,CreateView):
     model = Product
     form_class = ProductCreateForm  
     template_name = 'products/product_create.html'
@@ -115,7 +124,7 @@ class ProductList(FilterView,ListView):
             return super().get_queryset()
 
 
-class ProductDetail(DetailView):
+class ProductDetail(LoginRequiredMixin,DetailView):
     model = Product
     template_name = 'products/product_detail.html'
     context_object_name = 'product'
@@ -172,7 +181,7 @@ class ProductDetail(DetailView):
 
 # --------- Start Plan Section ---------
 
-class PlanCreate(CreateView):
+class PlanCreate(LoginRequiredMixin,CreateView):
     model = Plan
     form_class = PlanCreateForm  
     template_name = 'products/plan_create.html'
@@ -195,7 +204,7 @@ class PlanCreate(CreateView):
 
 
 
-class PlanDetails(DetailView):
+class PlanDetails(LoginRequiredMixin,DetailView):
     model = Plan
     template_name = 'products/plan_detail.html'
     context_object_name = 'plan'
@@ -233,7 +242,7 @@ class PlanDetails(DetailView):
         
         return context
 
-class NestedPlansDetails(TemplateView):
+class NestedPlansDetails(LoginRequiredMixin,TemplateView):
     template_name = 'products/nested_plan_details.html'
     context_object_name = 'nested_plans'
 
@@ -261,7 +270,7 @@ class NestedPlansDetails(TemplateView):
         context['product'] = self.get_product()
         return context
 
-class NestedPlanCreate(CreateView):
+class NestedPlanCreate(LoginRequiredMixin,CreateView):
     model = NestedPlan
     form_class = NestedPlanForm  
     template_name = 'products/plan_create.html'
@@ -283,7 +292,7 @@ class NestedPlanCreate(CreateView):
         return reverse_lazy('product:nested_plan_detail', kwargs={'pk': self.kwargs.get('pk')})
 
 
-class NestedPlanUpdate(UpdateView):
+class NestedPlanUpdate(LoginRequiredMixin,UpdateView):
     model = NestedPlan
     form_class = NestedPlanUpdateForm  # Optional if you created a custom form
     template_name = 'products/plan_update.html'  # The template used to render the form
@@ -298,7 +307,7 @@ class NestedPlanUpdate(UpdateView):
         # Dynamically generate the success URL with the product ID
         return reverse_lazy('product:nested_plan_detail', kwargs={'pk': self.object.product.pk})
 
-class PlanHistoryCreate(CreateView):
+class PlanHistoryCreate(LoginRequiredMixin,CreateView):
     model = PlanHistory
     form_class = PlanHistoryCreateForm  
     template_name = 'products/plan_history_create.html'  
@@ -334,7 +343,7 @@ class PlanHistoryCreate(CreateView):
 
 
 
-class ActiveIngredintPercentageCreate(CreateView):
+class ActiveIngredintPercentageCreate(LoginRequiredMixin,CreateView):
     model = ActiveIngredintPercentage
     form_class = ActiveIngredintPercentageCreateForm  
     template_name = 'products/active_ingradiant_percentage_create.html'  
@@ -382,7 +391,7 @@ class ActiveIngredintPercentageCreate(CreateView):
 
 # --------- Start Agriclture Records Section ---------   
 
-class AgricltureRecordsCreate(CreateView):
+class AgricltureRecordsCreate(LoginRequiredMixin,CreateView):
     model = AgricltureRecords
     form_class = AgricltureRecordsCreateForm  
     template_name = 'products/agriclture_records_create.html'  
@@ -416,7 +425,7 @@ class AgricltureRecordsCreate(CreateView):
 
 # --------- Start Product Files Section ---------  
 
-class ProductFileCreate(CreateView):
+class ProductFileCreate(LoginRequiredMixin,CreateView):
     model = ProductFile
     form_class = ProductFileCreateForm  
     template_name = 'products/product_file_create.html'  
@@ -453,7 +462,7 @@ class ProductFileCreate(CreateView):
 # --------- Start Product Manage Section ---------   
 
 # ----- Start Category -----
-class CategoryCreate(CreateView):
+class CategoryCreate(LoginRequiredMixin,CreateView):
     model = Category
     form_class = CategoryCreateForm  
     template_name = 'product_manage/category_create.html'  
@@ -480,7 +489,7 @@ class CategoryCreate(CreateView):
 
 
 # ----- Start Active Ingredint -----
-class ActiveIngredintCreate(CreateView):
+class ActiveIngredintCreate(LoginRequiredMixin,CreateView):
     model = ActiveIngredint
     form_class = ActiveIngredintCreateForm  
     template_name = 'product_manage/active_ingredint_create.html'  
@@ -506,7 +515,7 @@ class ActiveIngredintCreate(CreateView):
 
 
 # ----- Start Package Size -----
-class PackageSizeCreate(CreateView):
+class PackageSizeCreate(LoginRequiredMixin,CreateView):
     model = PackageSize
     form_class = PackageSizeCreateForm  
     template_name = 'product_manage/package_size_create.html'  

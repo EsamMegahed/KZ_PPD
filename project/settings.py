@@ -30,8 +30,8 @@ ALLOWED_HOSTS = ['*']
 
 
 # Application definition
-
 INSTALLED_APPS = [
+    'accounts',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -40,7 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.humanize',
     # My apps
-    'accounts',
+    
     'product',
     'reports',
     # Installed Apps
@@ -144,13 +144,14 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 CORS_ALLOW_ALL_ORIGINS = True
 
-#AUTH_USER_MODEL = 'accounts.User'
 
+AUTHENTICATION_BACKENDS = ['django.contrib.auth.backends.ModelBackend']
+AUTH_USER_MODEL = 'accounts.User'
 
 # Accounts redirest
-# LOGIN_URL = 'login'
-# LOGIN_REDIRECT_URL = 'cases:home_page'
-# LOGOUT_REDIRECT_URL = 'cases:home_page'
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'product:home'
+LOGOUT_REDIRECT_URL = 'login'
 
 # Log out auto
 SESSION_COOKIE_AGE = 5400 # 3 minutes. "1209600(2 weeks)" by default

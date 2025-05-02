@@ -42,10 +42,10 @@ class ActiveIngredintPercentage(models.Model):
     def save(self, **kwargs):
         if self.unit == 'kg':
             self.weight *= 1000 
-            self.unit == 'gram'
+            self.unit = 'gram'
         if self.unit == 'L':
             self.weight *= 1000 
-            self.unit == 'mL'
+            self.unit = 'mL'
 
         product = Product.objects.get(pk=self.product.pk)
         product.save()
@@ -204,7 +204,7 @@ class Plan(BasePlan):
 class NestedPlan(BasePlan):
     product = models.ForeignKey('Product',related_name='product_nested_plan',on_delete=models.CASCADE)
     package_size = models.ForeignKey(PackageSize,related_name='package_nested_plan',on_delete=models.SET_NULL,null=True)
-    has_record = models.BooleanField(default=False)
+    is_has_record = models.BooleanField(default=False)
     def __str__(self):
         return str(f"{self.product} | {self.quantity_sum} For {self.package_size}")
     
@@ -260,11 +260,10 @@ class Product(models.Model):
     package_size = models.ManyToManyField(PackageSize,related_name='package_size_m2m',blank=True)
     plan_quantity= models.IntegerField(_("Plan Quantity"),default=0,blank=True,null=True)
     plan_description = models.TextField(_("Plan Description"),blank=True,null=True)
-    has_record = models.BooleanField(default=False)
+    is_has_record = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     Updated_at = models.DateTimeField(auto_now=True)
 
-    # objects=ProductManger()
 
     def __str__(self):
         return str(self.title)

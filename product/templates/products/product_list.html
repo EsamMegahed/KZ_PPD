@@ -36,7 +36,6 @@ Product List
                     <li class="page-item"><a class="page-link" href="?page={{products.previous_page_number}}">&laquo;</a></li>
                     {% endif %}
                     {% for i in page_obj.paginator.page_range %}
-                        
                         <li class="page-item"><a class="page-link" href="?page={{i}}">{{i}}</a></li>
                     {% endfor %}
                     {% if page_obj.has_next %}

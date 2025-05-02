@@ -50,7 +50,7 @@ Products
                             <div class="card">
 
                                 <div class="card-header">
-                                    <h3 class="card-title"> Totla : {{plan.quantity_sum}}</h3>
+                                    <h3 class="card-title"> Totla : {{plan.quantity_sum}} </h3>
                                     <div class="card-tools">
                                         <a href="{% url 'product:nested_plan_update' plan.id %}">
                                             <button type="button" class="btn btn-tool">
@@ -59,12 +59,20 @@ Products
                                         </a>
                                     </div>
                                 </div>
+                                {% if plan.is_has_record == True %}
+                                    <div class="alert alert-success alert-dismissible text-center">
+                                        <h5>Package Size</h5>
+                                        <p dir="ltr" >{{plan.package_size.package_name}} <br> {{plan.package_size.size}}</p>
+                                    
+                                    </div>
+                                {% else %}
+                                    <div class="alert alert-danger alert-dismissible text-center">
+                                        <h5>Package Size</h5>
+                                        <p dir="ltr" >{{plan.package_size.package_name}} <br> {{plan.package_size.size}}</p>
+                                    
+                                    </div>
+                                {% endif %}
                                 
-                                <div class="alert alert-danger alert-dismissible text-center">
-                                    <h5>Package Size</h5>
-                                    <p dir="ltr" >{{plan.package_size.package_name}} <br> {{plan.package_size.size}}</p>
-                                   
-                                </div>
                                 <!-- /.card-header -->
                                 <div class="card-body p-0">
                                 <table class="table table-striped">
