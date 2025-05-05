@@ -1,0 +1,23 @@
+{% extends 'base.html' %} 
+{% load static %} 
+{% load i18n %} 
+{% load humanize %}
+{% load bootstrap4%}
+{% block title %} 
+500 Error
+{% endblock title %} 
+
+{% block content%}
+<section class="content">
+    <div class="error-page">
+        <h2 class="headline text-warning">500</h2>
+        <div class="error-content">
+            <h3  style="padding-top: 27px;">
+                <i class="fas fa-exclamation-triangle text-warning"></i>
+                    Oops! Something went wrong.
+            </h3>
+        </div>
+    </div>
+    <!-- /.error-page -->
+  </section>
+{% endblock content%}

@@ -1,6 +1,4 @@
 from .models import Product,PlanHistory,Plan,AgricltureRecords,NestedPlan,ActiveIngredintPercentage,Category,ActiveIngredint,PackageSize
-from django.shortcuts import redirect, render,get_object_or_404
-from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.views.generic import ListView,DetailView,CreateView,UpdateView,TemplateView
 from django_filters.views import FilterView
@@ -9,12 +7,14 @@ from .forms import *
 from django.contrib.auth.mixins import LoginRequiredMixin,PermissionRequiredMixin
 from django.db.models import Count, Sum, Exists, OuterRef
 from django.urls import reverse_lazy
+from accounts.permissions import RoleRequiredMixin
 
 User = get_user_model()
+
 # --------- Start Home Section ---------
+
 class HomeView(LoginRequiredMixin,TemplateView):
     template_name= "home/home_view.html"
-
     def get_products(self):
         products = Product.objects.all()
         products_data = {}
@@ -93,10 +93,11 @@ class HomeView(LoginRequiredMixin,TemplateView):
 
 # --------- Start Product Section ---------
 
-class ProductCreate(LoginRequiredMixin,CreateView):
+class ProductCreate(LoginRequiredMixin,RoleRequiredMixin,CreateView):
     model = Product
     form_class = ProductCreateForm  
     template_name = 'products/product_create.html'
+    required_roles = ['admin']
 
     def get_context_data(self, **kwargs):
         # Call the base implementation first to get the default context
@@ -108,10 +109,11 @@ class ProductCreate(LoginRequiredMixin,CreateView):
         # Dynamically generate the success URL with the product ID
         return reverse_lazy('product:product_detail', kwargs={'pk': self.object.pk})
 
-class ProductList(FilterView,ListView):
+class ProductList(FilterView,RoleRequiredMixin,ListView):
     model = Product
     filterset_class = ProductFilter
     template_name = 'products/product_list.html'
+    required_roles = ['admin']
     context_object_name = 'products'
     ordering = '-plan_quantity'
 
@@ -146,8 +148,11 @@ class ProductDetail(LoginRequiredMixin,DetailView):
                     plan_history = PlanHistory.objects.get(id=plan.id)
                     data['plan_history'] = plan_history
                     change = main_plan.quantity_sum - plan_history.quantity_sum
-                    ave_rate_precent = round((change / plan_history.quantity_sum) * 100,2)
-                    data['ave_rate_precent'] = ave_rate_precent
+                    if plan_history.quantity_sum == 0:
+                        data['ave_rate_precent'] = 0.0  # or whatever default value makes sense
+                    else:
+                        ave_rate_precent = round((change / plan_history.quantity_sum) * 100, 2)
+                        data['ave_rate_precent'] = ave_rate_precent
                     return data
                 except PlanHistory.DoesNotExist:
                     return None
@@ -189,6 +194,9 @@ class PlanCreate(LoginRequiredMixin,CreateView):
     def form_valid(self, form):
         product_id = self.kwargs.get('pk')
         product = Product.objects.get(id = product_id)
+        if Plan.objects.filter(product=product).exists():
+            form.add_error(None, 'This product already has a plan Please Go Back')
+            return self.form_invalid(form)
         form.instance.product = product
         return super().form_valid(form)
 
@@ -196,6 +204,7 @@ class PlanCreate(LoginRequiredMixin,CreateView):
         # Call the base implementation first to get the default context
         context = super().get_context_data(**kwargs)
         context['plan_create_form'] = context.pop('form')  
+        context['product'] = Product.objects.get(id = self.kwargs.get('pk'))
         return context
     
     def get_success_url(self):
@@ -230,15 +239,21 @@ class PlanDetails(LoginRequiredMixin,DetailView):
             num_dict = {}
         return num_dict
     
+
+    def get_product(self):
+        product = Product.objects.get(product_plan__pk=self.object.pk)
+        return product
+    
     def get_old_plans(self):
         plan = self.object
         old_palns = plan.product.product_plan_history.all().order_by('-year')
         return old_palns
-    
+  
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['avg_monthes'] = self.get_avg_monthes()
         context['old_palns'] = self.get_old_plans()
+        context['product'] = self.get_product()
         
         return context
 
@@ -273,7 +288,7 @@ class NestedPlansDetails(LoginRequiredMixin,TemplateView):
 class NestedPlanCreate(LoginRequiredMixin,CreateView):
     model = NestedPlan
     form_class = NestedPlanForm  
-    template_name = 'products/plan_create.html'
+    template_name = 'products/nested_plan_create.html'
 
     def form_valid(self, form):
         product_id = self.kwargs.get('pk')
@@ -285,6 +300,7 @@ class NestedPlanCreate(LoginRequiredMixin,CreateView):
         # Call the base implementation first to get the default context
         context = super().get_context_data(**kwargs)
         context['plan_create_form'] = context.pop('form')  
+        context['product'] = Product.objects.get(id = self.kwargs.get('pk'))
         return context
     
     def get_success_url(self):
@@ -295,12 +311,14 @@ class NestedPlanCreate(LoginRequiredMixin,CreateView):
 class NestedPlanUpdate(LoginRequiredMixin,UpdateView):
     model = NestedPlan
     form_class = NestedPlanUpdateForm  # Optional if you created a custom form
-    template_name = 'products/plan_update.html'  # The template used to render the form
+    template_name = 'products/nested_plan_update.html'  # The template used to render the form
 
     def get_context_data(self, **kwargs):
         # Call the base implementation first to get the default context
         context = super().get_context_data(**kwargs)
         context['plan_create_form'] = context.pop('form')  
+        context['product'] = Product.objects.get(id = self.kwargs.get('pk'))
+
         return context
     
     def get_success_url(self):
@@ -316,7 +334,7 @@ class PlanHistoryCreate(LoginRequiredMixin,CreateView):
         # Call the base implementation first to get the default context
         context = super().get_context_data(**kwargs)
         context['plan_history_create_form'] = context.pop('form')  
-        context['product_id'] = self.kwargs.get('pk') 
+        context['product'] = Product.objects.get(id = self.kwargs.get('pk'))
 
         return context
     
@@ -473,7 +491,6 @@ class CategoryCreate(LoginRequiredMixin,CreateView):
         context = super().get_context_data(**kwargs)
         context['category_create_form'] = context.pop('form')  
         context['categories'] = self.obj_data() 
-
         return context
     
     def obj_data(self):
@@ -492,7 +509,7 @@ class CategoryCreate(LoginRequiredMixin,CreateView):
 class ActiveIngredintCreate(LoginRequiredMixin,CreateView):
     model = ActiveIngredint
     form_class = ActiveIngredintCreateForm  
-    template_name = 'product_manage/active_ingredint_create.html'  
+    template_name = 'product_manage/active_ingredint_create.html'
     
     def obj_data(self):
         obj = self.model.objects.all().annotate(
@@ -504,8 +521,8 @@ class ActiveIngredintCreate(LoginRequiredMixin,CreateView):
         context = super().get_context_data(**kwargs)
         context['active_ingredint_create_form'] = context.pop('form')  
         context['active_ingredints'] = self.obj_data() 
-
         return context
+    
     def get_success_url(self):
         # Dynamically generate the success URL with the product ID
         return reverse_lazy('product:active_ingredint_create')
@@ -526,8 +543,6 @@ class PackageSizeCreate(LoginRequiredMixin,CreateView):
         context = super().get_context_data(**kwargs)
         context['package_size_create_form'] = context.pop('form')  
         context['package_sizes'] = self.obj_data()
-        
-
         return context
     
     def obj_data(self):
@@ -542,4 +557,9 @@ class PackageSizeCreate(LoginRequiredMixin,CreateView):
 
 
 # --------- End Product Manage Section ---------   
+
+
+
+
+
 

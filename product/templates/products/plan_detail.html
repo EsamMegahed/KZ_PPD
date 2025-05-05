@@ -2,22 +2,38 @@
 {% load static %} 
 {% load i18n %} 
 {% load bootstrap4%}
-{% block title %}
-{{product.title}} 
-{% endblock title %} 
-{% block header %}
-<a href="{% url 'product:product_detail' plan.product.id%}">
-    {{plan.product.title}}
-</a> 
 
+
+{% block title %} 
+{{product.title}} Plan
+{% endblock title %} 
+
+{% block products_menu %}
+menu-open
+{% endblock products_menu %}
+{% block products %}
+active 
+{% endblock products %}
+
+{% block product_list %}
+active 
+{% endblock product_list %}
+
+{% block header %}
+    <a href="{% url 'product:product_detail' product.id %}">
+        {{product.title}}
+    </a>
 {% endblock header %} 
+
 {% block sec_header %} 
 Products 
 {% endblock sec_header %} 
-{% block page %}
 
- Product List 
+{% block page %}
+Product List / {{product.title}} / Plan Details
 {% endblock page %}
+
+
 {% block content%}
 <div class="row">
     <div class="col-md-12">
@@ -29,7 +45,7 @@ Products
             <div class="card-tools">
             <a href="{% url 'product:nested_plan_detail' plan.product.id%}">
                 <button type="button" class="btn btn-tool">
-                <i class="fas fa-wrench"></i>
+                <i class="fas fa-eye"></i>
                 </button>
             </a>
             <button type="button" class="btn btn-tool" data-card-widget="collapse">
@@ -218,12 +234,14 @@ Products
             <h3 class="card-title">Old Plans</h3>
 
             <div class="card-tools">
+            {% if request.user.role == 'admin' %}
             <a href="{% url 'product:plan_history_create' plan.product.id%}">
                 <button type="button" class="btn btn-tool">
                     <i class="fas fa-file-alt"></i>
                     Add Old Plan
                 </button>
             </a>
+            {% endif %}
             <button type="button" class="btn btn-tool" data-card-widget="collapse">
                 <i class="fas fa-minus"></i>
             </button>

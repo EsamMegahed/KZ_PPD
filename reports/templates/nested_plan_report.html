@@ -2,18 +2,36 @@
 {% load static %} 
 {% load i18n %} 
 {% load bootstrap4%}
+
 {% block title %} 
-{{product.title}} 
+Package PLan Report
 {% endblock title %} 
+
+{% block reports_menu %}
+menu-open
+{% endblock reports_menu %}
+
+{% block reports %}
+active 
+{% endblock reports %}
+
+{% block package_pLan %}
+active 
+{% endblock package_pLan %}
+
 {% block header %}
-Product 
+Package PLan Report
 {% endblock header %} 
+
 {% block sec_header %} 
-Products 
+Reports 
 {% endblock sec_header %} 
+
 {% block page %}
- Product List 
+Package PLan Report
 {% endblock page %}
+
+
 {% block content%}
 <div class="card card-primary">
     <div class="card-header">

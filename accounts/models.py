@@ -12,11 +12,9 @@ from django.templatetags.static import static
 USER_ROLE_CHOICES = (
     ('admin', 'admin'),
     ('manger', 'manger'),
-    ('CEO', 'CEO'),
-    ('Data Entry', 'Data Entry'),
+    ('viwer', 'viwer'),
+    ('data entry', 'data entry'),
 )
-
-
 
 class UserManager(BaseUserManager):
     """Define a model manager for User model with email as the unique identifier."""
@@ -67,16 +65,28 @@ class User(AbstractUser):
     serial_number =  models.CharField(_("serial number"),
         max_length=10, blank=True, editable=False, unique=True, default=random_serial_number
     )
-    role = models.CharField(_("Role"), max_length=20, choices=USER_ROLE_CHOICES, null=True)
+    role = models.CharField(_("Role"), max_length=20, choices=USER_ROLE_CHOICES, null=True,blank=True)
     phone_number = models.CharField(_("Phone Number"), max_length=14,null=True,blank=True)
     image = models.ImageField(upload_to='Users Images/',
                                   validators=[FileExtensionValidator(
                                       ['png', 'jpg', 'webp', 'apng', 'avif', 'jpeg']
                                       )],null=True,blank=True)
-    is_active = models.BooleanField(default=True,null=True,blank=True)
+    is_active = models.BooleanField(default=True)
    
     objects = UserManager()
     
+    def save(self, *args, **kwargs):
+        # Check if the role is being set to 'admin'
+        if self.role == 'admin':
+            self.is_staff = True
+            self.is_superuser = True
+        else:
+            # Optionally remove superuser status if role changes from admin
+            self.is_staff = False
+            self.is_superuser = False
+            
+        super().save(*args, **kwargs)
+
     @property
     def image_URL(self):
         if self.image:

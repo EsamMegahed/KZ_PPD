@@ -1,0 +1,133 @@
+{% extends 'base.html' %} 
+{% load static %} 
+{% load i18n %} 
+{% load bootstrap4%}
+
+
+{% block title %} 
+Users List
+{% endblock title %} 
+
+{% block users_menu %}
+menu-open
+{% endblock users_menu %}
+{% block users %}
+active 
+{% endblock users %}
+
+{% block users_list %}
+active 
+{% endblock users_list %}
+
+{% block header %}
+Users List
+{% endblock header %} 
+
+{% block sec_header %} 
+Users 
+{% endblock sec_header %} 
+
+{% block page %}
+Users List
+{% endblock page %}
+
+{% block content%}
+
+<section class="content">
+
+    <!-- Default box -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">{% translate 'Users' %}</h3>
+
+        <div class="card-tools">
+          <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Collapse">
+            <i class="fas fa-minus"></i>
+          </button>
+          <button type="button" class="btn btn-tool" data-card-widget="remove" title="Remove">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-striped projects">
+            <thead>
+                
+                <tr>
+                    <th style="width: 10px">
+                        #
+                    </th>
+                    <th style="width: 10%">
+                        {% translate 'User' %}
+                    </th>
+                    <th style="width: 20%">
+                        {% translate 'Serial Number' %}
+                    </th>
+                    <th style="width: 25%">
+                        {% translate 'Email' %}
+                    </th>
+                    <th style="width: 5%">
+                        {% translate 'Role' %}
+                    </th>
+                    <th style="width: 30%">
+                        {% translate 'Last Seen' %}
+                    </th>
+                    <th style="width: 9%">
+                        view
+                    </th>
+                  
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>
+                        {{forloop.counter}}
+                    </td>
+                    <td>
+                        <a  href="{% url 'accounts:profile' user.pk%}">
+                            {{user.username}}
+                        </a>
+                        
+                    </td>
+                    <td style="color:#627bff">
+                        {{user.serial_number}}
+                    </td>
+                    <td>
+                        {{user.email}}
+                    </td>
+                    <td>
+                        {{user.role}}
+                    </td>
+                    <td >
+                        {% translate 'From' %} : {{user.last_login|timesince}}
+                    </td>
+                
+                    <td class="project-actions text-right">
+                        {% if  user.role == 'admin' %}
+                        <a class="btn btn-danger btn-sm" href="{% url 'accounts:users_detail_update' user.pk %}">
+                            <i class="fas fa-user">
+                            </i>
+                            {% translate 'View' %}
+                        </a>
+                        {% else %}
+                        <a class="btn btn-primary btn-sm" href="{% url 'accounts:users_detail_update' user.pk %}">
+                            <i class="fas fa-user">
+                            </i>
+                            {% translate 'View' %}
+                        </a>
+
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+      </div>
+      <!-- /.card-body -->
+    </div>
+    <!-- /.card -->
+
+</section>
+
+{% endblock content %}

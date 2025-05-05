@@ -2,18 +2,34 @@
 {% load static %} 
 {% load i18n %} 
 {% load bootstrap4%}
+
 {% block title %} 
-{{product.title}} 
+Package Size
 {% endblock title %} 
+
+{% block products_menu %}
+menu-open
+{% endblock products_menu %}
+{% block products %}
+active 
+{% endblock products %}
+
+{% block package_size %}
+active 
+{% endblock package_size %}
+
 {% block header %}
-Product 
+Package Size
 {% endblock header %} 
+
 {% block sec_header %} 
 Products 
 {% endblock sec_header %} 
+
 {% block page %}
- Product List 
+Package Size
 {% endblock page %}
+
 {% block content%}
 <section class="content">
     <div class="container-fluid">
@@ -55,6 +71,7 @@ Products
                 <!-- /.card -->
             </div>
             <div class="col-md-6">
+                {% if request.user.role == 'admin' %}
                 <div class="card card-primary">
                     <div class="card-header">
                         <h3 class="card-title">{% translate 'Add New Package' %}</h3>
@@ -72,6 +89,7 @@ Products
                         </div>
                     </form>
                 </div>
+                {% endif %}
                 <div class="card card-danger">
                     <div class="card-header">
                       <h3 class="card-title">Pie Chart : Top 5 Packages</h3>

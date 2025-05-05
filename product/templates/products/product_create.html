@@ -2,25 +2,42 @@
 {% load static %} 
 {% load i18n %} 
 {% load bootstrap4%}
+
 {% block title %} 
-{{product.title}} 
+Product Create
 {% endblock title %} 
+
+{% block products_menu %}
+menu-open
+{% endblock products_menu %}
+{% block products %}
+active 
+{% endblock products %}
+
+{% block create_new_product %}
+active 
+{% endblock create_new_product %}
+
 {% block header %}
-Product 
+Product Create
 {% endblock header %} 
+
 {% block sec_header %} 
 Products 
 {% endblock sec_header %} 
+
 {% block page %}
- Product List 
+ Product Create 
 {% endblock page %}
+
 {% block content%}
+
 <div class="row">
     <div class="col-md-12">
         <!-- AREA CHART -->
         <div class="card card-primary">
         <div class="card-header">
-            <h3 class="card-title">Current Plan</h3>
+            <h3 class="card-title">Create Form</h3>
 
             
         </div>
@@ -31,16 +48,11 @@ Products
                         {% csrf_token %}
                         <div class="card-body">
                           <div class=" mb-3">
-                            
                             {% bootstrap_form product_create_form %}
                         </div>
                         </div>
                         <!-- /.card-body -->
-                        
-                      
                         <button type="submit" style="width: 100%;" class="btn btn-primary">Create</button>
-                       
-                        
                       </form>
                 <!-- /.card -->
                 </div>

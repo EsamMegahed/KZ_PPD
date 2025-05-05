@@ -1,0 +1,53 @@
+{% extends 'base.html' %} 
+{% load static %} 
+{% load i18n %} 
+{% load bootstrap4%}
+
+
+{% block title %} 
+{{user.username}}
+{% endblock title %} 
+
+{% block users_menu %}
+menu-open
+{% endblock users_menu %}
+{% block users %}
+active 
+{% endblock users %}
+
+{% block users_list %}
+active 
+{% endblock users_list %}
+
+{% block header %}
+{{user.username|capfirst}}
+{% endblock header %} 
+
+{% block sec_header %} 
+Users 
+{% endblock sec_header %} 
+
+{% block page %}
+Users List / {{user.username}}
+{% endblock page %}
+
+{% block content%}
+<div class="card card-primary">
+    <div class="card-header">
+      <h3 class="card-title"> {% translate 'Permissions' %}</h3>
+    </div>
+    <!-- /.card-header -->
+    <!-- form start -->
+    <form method='post'>
+        {% csrf_token %}
+      <div class="card-body">
+        {% bootstrap_form users_detail_update_form %}
+      </div>
+      <!-- /.card-body -->
+
+      <div class="card-footer">
+        <button type="submit" class="btn btn-primary ">{% translate 'Update' %}</button>
+      </div>
+    </form>
+  </div>
+{% endblock content%}

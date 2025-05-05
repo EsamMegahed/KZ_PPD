@@ -1,0 +1,64 @@
+{% extends 'base.html' %} 
+{% load static %} 
+{% load i18n %} 
+{% load bootstrap4%}
+
+{% block title %} 
+{{product.title}}
+{% endblock title %} 
+
+{% block products_menu %}
+menu-open
+{% endblock products_menu %}
+{% block products %}
+active 
+{% endblock products %}
+
+{% block product_list %}
+active 
+{% endblock product_list %}
+
+{% block header %}
+    <a href="{% url 'product:product_detail' product.id %}">
+        {{product.title}}
+    </a>
+{% endblock header %} 
+
+{% block sec_header %} 
+Products 
+{% endblock sec_header %} 
+
+{% block page %}
+Product List / {{product.title}} / Nested Plan
+{% endblock page %}
+
+{% block content%}
+<div class="row">
+    <div class="col-md-12">
+        <!-- AREA CHART -->
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">Nested Plan</h3>
+            </div>
+            <div class="card-body" >
+                <div class="row">
+                    <div class="col-md-12">
+                        <form method='POST'>
+                            {% csrf_token %}
+                            <div class="card-body">
+                                <div class=" mb-3">
+                                    {% bootstrap_form plan_create_form %}
+                                </div>
+                            </div>
+                            <!-- /.card-body -->
+                            <button type="submit" style="width: 100%;" class="btn btn-primary">Create</button>
+                        </form>
+                    <!-- /.card -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock content %}

@@ -12,9 +12,8 @@ class ProductCreateForm(forms.ModelForm):
         for visible in self.visible_fields():
             visible.field.widget.attrs["style"] = "text-align: right; direction: rtl;"
         self.fields['image'].widget.attrs.update({
-            'class': 'form-control',
+            'class': 'btn btn-outline-info btn-block ',
             'placeholder': 'Enter Product Image',
-            
         })
     
     image = forms.FileField(label= _('Image'))
@@ -161,20 +160,15 @@ class PlanHistoryFormChoice(forms.Form):
         if product:
             self.fields['product_plan'].queryset = PlanHistory.objects.filter(product=product)
 
-
-
-
 class ActiveIngredintPercentageCreateForm(forms.ModelForm):
 
     class Meta:
         model = ActiveIngredintPercentage
         fields = [
             'active_ingredint',
-            'weight',
             'unit',
+            'weight',
             ]
-
-
 
 class CategoryCreateForm(forms.ModelForm):
 

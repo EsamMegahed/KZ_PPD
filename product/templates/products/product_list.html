@@ -3,23 +3,33 @@
 {% load i18n %} 
 {% load bootstrap4 %}
 
-{% block title %}
-Product List
-{% endblock title %}
 
+{% block title %} 
+Product List
+{% endblock title %} 
+
+{% block products_menu %}
+menu-open
+{% endblock products_menu %}
+{% block products %}
+active 
+{% endblock products %}
+
+{% block product_list %}
+active 
+{% endblock product_list %}
 
 {% block header %}
-Products
-{% endblock header %}
+Product List
+{% endblock header %} 
 
-{% block sec_header %}
-Products
-{% endblock sec_header %}
+{% block sec_header %} 
+Products 
+{% endblock sec_header %} 
 
 {% block page %}
-Product List
+Product List 
 {% endblock page %}
-
 
 {% block content %}
 <div class="row">

@@ -2,18 +2,21 @@
 {% load static %} 
 {% load i18n %} 
 {% load bootstrap4%}
+
+
 {% block title %} 
-{{product.title}} 
+Home
 {% endblock title %} 
+{% block home %}
+active
+{% endblock home %} 
 {% block header %}
-{{plan.product.title}}
+Home
 {% endblock header %} 
 {% block sec_header %} 
-Products 
+Home 
 {% endblock sec_header %} 
-{% block page %}
- Product List 
-{% endblock page %}
+
 {% block content%}
 <!-- Info boxes -->
 {% if  request.user.role %}
@@ -233,7 +236,7 @@ Products
    
     Your Code Is : <span style="color:#0003ff">{{ request.user.serial_number}}</span>
     <br>
-    Give This Code To The Admin To Activate It
+    Give This Code To The Admin To Active Your Account To Use The System
   </div>
 </div>
 {% endif %}

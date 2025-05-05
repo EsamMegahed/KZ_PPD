@@ -2,21 +2,36 @@
 {% load static %} 
 {% load i18n %} 
 {% load bootstrap4%}
-{% block title %}
-{{product.title}} 
-{% endblock title %}
+
+{% block title %} 
+{{product.title}}
+{% endblock title %} 
+
+{% block products_menu %}
+menu-open
+{% endblock products_menu %}
+{% block products %}
+active 
+{% endblock products %}
+
+{% block product_list %}
+active 
+{% endblock product_list %}
+
 {% block header %}
-<a href="{% url 'product:product_detail' product.pk %}">
-    {{product.title}}
-</a>
+    <a href="{% url 'product:product_detail' product.id %}">
+        {{product.title}}
+    </a>
 {% endblock header %} 
+
 {% block sec_header %} 
 Products 
 {% endblock sec_header %} 
-{% block page %}
 
- Product List 
+{% block page %}
+Product List / {{product.title}} / Nested Plan Details
 {% endblock page %}
+
 {% block content%}  
 <div class="row">
     <div class="col-md-12">
@@ -26,12 +41,14 @@ Products
             <h3 class="card-title">Total : {{total_quantity}}</h3>
 
             <div class="card-tools">
+            {% if request.user.role == 'admin' %}
             <a href="{% url 'product:nested_plan_create' product.pk %}">
                 <button type="button" class="btn btn-outline-dark btn-sm">
                     <i class="fas fa-file-alt"></i>
                     Add New Package
                 </button>
             </a>
+            {% endif %}
             <button type="button" class="btn btn-tool" data-card-widget="collapse">
                 <i class="fas fa-minus"></i>
             </button>
@@ -52,11 +69,13 @@ Products
                                 <div class="card-header">
                                     <h3 class="card-title"> Totla : {{plan.quantity_sum}} </h3>
                                     <div class="card-tools">
+                                        {% if request.user.role == 'admin' %}
                                         <a href="{% url 'product:nested_plan_update' plan.id %}">
                                             <button type="button" class="btn btn-tool">
                                             <i class="fas fa-wrench"></i>
                                             </button>
                                         </a>
+                                        {% endif %}
                                     </div>
                                 </div>
                                 {% if plan.is_has_record == True %}

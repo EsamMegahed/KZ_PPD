@@ -9,6 +9,7 @@
     {% block title %}
     {% endblock title %}
   </title>
+  <link rel="icon" href="{% static 'dashboard/images/logo/45.png' %}" type="image/png">
 
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="{% static 'dashboard/plugins/fontawesome-free/css/all.min.css'%}">
@@ -45,18 +46,7 @@
     
     <!-- Right navbar links -->
     <ul class="navbar-nav ml-auto">
-      {% if request.user.is_authenticated %}
-      <li class="nav-item d-none d-sm-inline-block">
-        <form action="{% url 'logout' %}" method="post">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-block btn-danger btn-sm">Logout</button>
-        </form>
-      </li>
-      {% else %}
-      <li class="nav-item d-none d-sm-inline-block">
-        <a href="{% url 'login' %}" class="nav-link"><button type="button" class="btn btn-block btn-primary  btn-sm">LogIn</button></a>
-      </li>
-      {% endif %}
+      
       <li class="nav-item">
         <a class="nav-link" data-widget="fullscreen" href="#" role="button">
           <i class="fas fa-expand-arrows-alt"></i>
@@ -87,15 +77,14 @@
           <a href="{% url 'accounts:profile' request.user.pk%}" class="d-block">{{request.user|capfirst}}</a>
         </div>
       </div>
-
       <!-- Sidebar Menu -->
       {% if  request.user.role %}
       <nav class="mt-2">
         <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
           <!-- Add icons to the links using the .nav-icon class
                with font-awesome or any other icon font library -->
-          <li class="nav-item menu-open">
-            <a href="{% url 'product:home' %}" class="nav-link active">
+          <li class="nav-item">
+            <a href="{% url 'product:home' %}" class="nav-link {% block home %}{% endblock home %}">
               <i class="nav-icon fas fa-tachometer-alt"></i>
               <p>
                 Home
@@ -104,8 +93,8 @@
             
           </li>
           
-          <li class="nav-item">
-            <a href="#" class="nav-link">
+          <li class="nav-item {% block products_menu %}{% endblock products_menu %}">
+            <a href="#" class="nav-link {% block products %}{% endblock products %}">
               <i class="nav-icon fas fa-box-open"></i>
               <p>
                 Products
@@ -114,58 +103,40 @@
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="{% url 'product:product_create' %}" class="nav-link">
+                <a href="{% url 'product:product_create' %}" class="nav-link {% block create_new_product %}{% endblock create_new_product %}">
                   <i class="far fa-circle nav-icon"></i>
-                  <p>Add New Product</p>
+                  <p>Create New Product</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="{% url 'product:product_list' %}" class="nav-link">
+                <a href="{% url 'product:product_list' %}" class="nav-link {% block product_list %}{% endblock product_list %}">
                   <i class="far fa-circle nav-icon"></i>
                   <p>Product List</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="{% url 'product:package_size_create' %}" class="nav-link">
+                <a href="{% url 'product:package_size_create' %}" class="nav-link {% block package_size %}{% endblock package_size %}">
                   <i class="far fa-circle nav-icon"></i>
                   <p>Package sizes</p>
                 </a>
               </li>
             
               <li class="nav-item">
-                <a href="{% url 'product:active_ingredint_create' %}" class="nav-link">
+                <a href="{% url 'product:active_ingredint_create' %}" class="nav-link {% block active_ingredints %}{% endblock active_ingredints %}">
                   <i class="far fa-circle nav-icon"></i>
-                  <p>Active ingredints</p>
+                  <p>Active Ingredints</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="{% url 'product:category_create' %}" class="nav-link">
+                <a href="{% url 'product:category_create' %}" class="nav-link {% block categories %}{% endblock categories %}">
                   <i class="far fa-circle nav-icon"></i>
-                  <p>Categorys</p>
+                  <p>Categories</p>
                 </a>
               </li>
             </ul>
           </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              <i class="nav-icon fas fa-chart-pie"></i>
-              <p>
-                Charts
-                <i class="right fas fa-angle-left"></i>
-              </p>
-            </a>
-            <ul class="nav nav-treeview">
-              <li class="nav-item">
-                <a href="pages/charts/chartjs.html" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>ChartJS</p>
-                </a>
-              </li>
-             
-            </ul>
-          </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link">
+          <li class="nav-item {% block reports_menu %}{% endblock reports_menu %}">
+            <a href="#" class="nav-link {% block reports %}{% endblock reports %}">
               <i class="nav-icon fas fa-copy"></i>
               <p>
                 Reports
@@ -174,21 +145,19 @@
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="{% url 'reports:general_plan_report' %}" class="nav-link">
+                <a href="{% url 'reports:general_plan_report' %}" class="nav-link {% block general_plan_reports %}{% endblock general_plan_reports %}">
                   <i class="far fa-circle nav-icon"></i>
                   <p>General Plan</p>
                 </a>
               </li>
-             
             </ul>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="{% url 'reports:nested_plan_report' %}" class="nav-link">
+                <a href="{% url 'reports:nested_plan_report' %}" class="nav-link {% block package_pLan %}{% endblock package_pLan %}">
                   <i class="far fa-circle nav-icon"></i>
                   <p>Package PLan</p>
                 </a>
               </li>
-             
             </ul>
           </li>
           <li class="nav-item">
@@ -206,13 +175,10 @@
                   <p>General Elements</p>
                 </a>
               </li>
-              
-                </a>
-              </li>
             </ul>
           </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link">
+          <li class="nav-item {% block users_menu %}{% endblock users_menu %}">
+            <a href="#" class="nav-link {% block users %}{% endblock users %}">
               <i class="nav-icon fas fa-users"></i>
               <p>
                 Users
@@ -221,12 +187,9 @@
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="pages/tables/simple.html" class="nav-link">
+                <a href="{% url 'accounts:users' %}" class="nav-link {% block users_list %}{% endblock users_list %}">
                   <i class="far fa-circle nav-icon"></i>
                   <p>Users List</p>
-                </a>
-              </li>
-              
                 </a>
               </li>
             </ul>
@@ -246,12 +209,26 @@
                   <p>Users List</p>
                 </a>
               </li>
-              
-                </a>
-              </li>
             </ul>
           </li>
+          <li class="nav-item pt-4">
+            <form action="{% url 'logout' %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-block btn-outline-danger btn-sm w-100">Logout</button>
+            </form>
+          </li>
     
+        </ul>
+      </nav>
+      {% else %}
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+          <li class="nav-item ">
+            <form action="{% url 'logout' %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-block btn-outline-danger btn-sm w-100">Logout</button>
+            </form>
+          </li>
         </ul>
       </nav>
       {% endif %}
@@ -274,10 +251,10 @@
           </div><!-- /.col -->
           <div class="col-sm-6">
             <ol class="breadcrumb float-sm-right">
-              <li class="breadcrumb-item"><a href="#">
+              <li class="breadcrumb-item active">
                 {% block sec_header %}
                 {% endblock sec_header %}
-              </a></li>
+              </li>
               <li class="breadcrumb-item active">
                 {% block page %}
                 {% endblock page %}

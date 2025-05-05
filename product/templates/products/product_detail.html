@@ -2,18 +2,34 @@
 {% load static %} 
 {% load i18n %} 
 {% load bootstrap4%}
+
 {% block title %} 
-{{product.title}} 
+{{product.title}}
 {% endblock title %} 
+
+{% block products_menu %}
+menu-open
+{% endblock products_menu %}
+{% block products %}
+active 
+{% endblock products %}
+
+{% block product_list %}
+active 
+{% endblock product_list %}
+
 {% block header %}
-Product 
+{{product.title}}
 {% endblock header %} 
+
 {% block sec_header %} 
 Products 
 {% endblock sec_header %} 
+
 {% block page %}
- Product List 
+Product List / {{product.title}}
 {% endblock page %}
+
 {% block content%}
 <div class="card card-solid">
   <div class="card-body" style="text-align: right; direction: rtl">
@@ -166,7 +182,7 @@ Products
               <div class="card-tools">
                 <a href="{% url 'product:plan_detail' plan_data.id %}">
                   <button type="button" class="btn btn-tool">
-                    <i class="fas fa-wrench"></i>
+                    <i class="fas fa-eye"></i>
                   </button>
                 </a>
                 <button type="button" class="btn btn-tool" data-card-widget="collapse">
@@ -285,7 +301,7 @@ Products
                 </button>
               </div>
             </div>
-            <div class="card-body" style="background-color: rgb(255, 255, 255);">
+            <div class="card-body">
               <div class="row">
                 <div class="col-md-12">
                   <a href="{% url 'product:plan_create' product.pk%}">
