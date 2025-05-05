@@ -31,9 +31,9 @@ class ActiveIngredint(models.Model):
 
 
 class ActiveIngredintPercentage(models.Model):
-    active_ingredint = models.ForeignKey(ActiveIngredint,related_name='active_ingredint',on_delete=models.SET_NULL,null=True)
+    active_ingredint = models.ForeignKey(ActiveIngredint,related_name='active_ingredint',on_delete=models.CASCADE)
     weight = models.FloatField()
-    product = models.ForeignKey('Product',related_name='active_ingredint_percentage',on_delete=models.SET_NULL,null=True)
+    product = models.ForeignKey('Product',related_name='active_ingredint_percentage',on_delete=models.CASCADE)
     unit = models.CharField(_("Active Ingredint Unit"),choices=ACTIVE_INGRADINT_UNIT_CHOICES,max_length=250)
 
     def __str__(self):
@@ -66,7 +66,7 @@ class AgricltureRecords(models.Model):
                                   validators=[FileExtensionValidator(
                                       ['png', 'jpg', 'webp', 'apng', 'avif', 'jpeg']
                                       )])
-    product = models.ForeignKey('Product',related_name='agriclture_records',on_delete=models.SET_NULL,null=True)
+    product = models.ForeignKey('Product',related_name='agriclture_records',on_delete=models.CASCADE)
     start_date = models.DateField(null=True,blank=True)
     end_date = models.DateField(null=True,blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -152,7 +152,7 @@ class BasePlan(models.Model):
     
 class Plan(BasePlan):
     year = models.DateField(_("Date Of Plan"),null=True,blank=True)
-    product = models.OneToOneField('Product',related_name='product_plan',on_delete=models.SET_NULL,null=True)
+    product = models.OneToOneField('Product',related_name='product_plan',on_delete=models.CASCADE)
     
     def __str__(self):
         return str(self.quantity_sum)
@@ -203,7 +203,7 @@ class Plan(BasePlan):
 
 class NestedPlan(BasePlan):
     product = models.ForeignKey('Product',related_name='product_nested_plan',on_delete=models.CASCADE)
-    package_size = models.ForeignKey(PackageSize,related_name='package_nested_plan',on_delete=models.SET_NULL,null=True)
+    package_size = models.ForeignKey(PackageSize,related_name='package_nested_plan',on_delete=models.CASCADE)
     is_has_record = models.BooleanField(default=False)
     def __str__(self):
         return str(f"{self.product} | {self.quantity_sum} For {self.package_size}")
@@ -235,7 +235,7 @@ class NestedPlan(BasePlan):
 class PlanHistory(BasePlan):
     year = models.DateField(null=True,blank=True)
     quantity = models.IntegerField(default=0,null=True,blank=True)
-    product = models.ForeignKey('Product',related_name='product_plan_history',on_delete=models.SET_NULL,null=True)
+    product = models.ForeignKey('Product',related_name='product_plan_history',on_delete=models.CASCADE)
 
     def __str__(self):
         return str(self.year)
@@ -271,3 +271,11 @@ class Product(models.Model):
    
     def relative_path(self):
         return os.path.relpath(self.image.url, settings.MEDIA_ROOT)
+    
+    class Meta:
+        indexes = [
+            models.Index(fields=['title']),
+            models.Index(fields=['category']),
+            models.Index(fields=['plan_quantity']), 
+            models.Index(fields=['image']), 
+        ]

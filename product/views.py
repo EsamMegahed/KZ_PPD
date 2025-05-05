@@ -8,6 +8,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin,PermissionRequiredMixi
 from django.db.models import Count, Sum, Exists, OuterRef
 from django.urls import reverse_lazy
 from accounts.permissions import RoleRequiredMixin
+from django.core.cache import cache
+
 
 User = get_user_model()
 
@@ -117,13 +119,26 @@ class ProductList(FilterView,RoleRequiredMixin,ListView):
     context_object_name = 'products'
     ordering = '-plan_quantity'
 
+    
     def get_queryset(self):
-        has_filters = len(self.request.GET) > 0
         if len(self.request.GET) == 0:
             return self.model.objects.none()
-            
         else:
-            return super().get_queryset()
+            cache_key = 'product_list_queryset'
+            queryset = cache.get(cache_key)
+            if not queryset:
+                queryset = super().get_queryset()
+                queryset = queryset.select_related('category').prefetch_related('package_size')
+                cache.set(cache_key, queryset, timeout=60*15)  # Cache for 15 minutes
+            return queryset
+
+    # def get_queryset(self):
+    #     if len(self.request.GET) == 0:
+    #         return self.model.objects.none()
+            
+    #     else:
+    #         queryset = super().get_queryset()
+    #         return queryset.defer('title', 'category','plan_quantity',)
 
 
 class ProductDetail(LoginRequiredMixin,DetailView):
