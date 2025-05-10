@@ -47,6 +47,20 @@ General Plan Report
             <table class="table">
               <thead>
                 <tr>
+                  <div class="row">
+                      {% for month in form.months %}
+                        <div class="col-sm-2">
+                          <label class="btn btn-primary active">
+                            <div style='width:150px'>
+                             {{month}}
+                            </div>
+                          </label>
+                        </div>
+                      {% endfor %}
+                    
+                  </div>
+                </tr>
+                <tr>
                   
                     <th><input type="checkbox" id="selectAll"></th>
                     <th>Title</th>

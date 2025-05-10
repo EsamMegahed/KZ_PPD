@@ -63,8 +63,7 @@ Package PLan Report
                     <th>Title</th>
                     <th>Package</th>
                     <th>Category</th>
-                    {% comment %} <th>Image</th> {% endcomment %}
-                    <th>Plan</th>
+                    <th>Plan Target</th>
 
                 </tr>
               </thead>
@@ -80,11 +79,7 @@ Package PLan Report
                     <td>{{ product.product }}</td>
                     <td>{{ product.package_size }}</td>
                     <td>{{ product.product.category }}</td>
-                    {% comment %} <td>
-                      <img class="direct-chat-img" src="{{product.product.relative_path}}" alt="message user image">
-                    </td> {% endcomment %}
                     <td>{{ product.quantity_sum }}</td>
-                    <!-- Add other fields you want to display -->
                 </tr>
                 {% endfor %}
               </tbody>
@@ -92,7 +87,7 @@ Package PLan Report
             <div>Selected: <span id="selectedCount">0</span></div>
             <div class="card-footer">
               <button type="submit" class="btn btn-outline-success btn-block" >
-                <i class="fas fa-download"></i> Generate CSV
+                <i class="fas fa-download"></i> Generate CSV Report
               </button>
             </div>
           </div>

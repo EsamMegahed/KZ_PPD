@@ -5,21 +5,6 @@ from django.utils.translation import gettext_lazy as _
 
 #----- Start Product -----
 
-class GeneralPlanReportForm(forms.Form):
-   
-    products = forms.ModelMultipleChoiceField(
-        queryset=Product.objects.all().order_by('-plan_quantity'),
-        widget=forms.CheckboxSelectMultiple(attrs={
-            'class': 'item-checkbox'
-        }),
-        required=False
-    )
-    
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # Add the product data to the form instance
-        self.product_data = {p.id: p for p in self.fields['products'].queryset}
-
 
 MONTHS_CHOICES = [
     ('january', 'January'),
@@ -36,6 +21,30 @@ MONTHS_CHOICES = [
     ('december', 'December'),
     
 ]
+
+
+class GeneralPlanReportForm(forms.Form):
+    months = forms.MultipleChoiceField(
+        choices=MONTHS_CHOICES,
+        widget=forms.CheckboxSelectMultiple,
+        required=False
+    )
+   
+    products = forms.ModelMultipleChoiceField(
+        queryset=Product.objects.all().order_by('-plan_quantity'),
+        widget=forms.CheckboxSelectMultiple(attrs={
+            'class': 'item-checkbox'
+        }),
+        required=False
+    )
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Add the product data to the form instance
+        self.product_data = {p.id: p for p in self.fields['products'].queryset}
+
+
+
 
 
 class NestedPlanReportForm(forms.Form):
