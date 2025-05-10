@@ -48,13 +48,31 @@ Product List / {{product.title}}
         <span
           class="badge float-left"
           style="background-color: #20c925; width: 30%; line-height: 2"
-          >{{product.category}}</span
-        >
+          >{{product.category}}
+        </span>
+        
+         <a href="{% url 'product:product_update' product.id %}">
+              <button type="button" class="btn btn-tool">
+                <i class="fas fa-wrench text-l"></i>
+              </button>
+            </a>
+        
         <h2 class="my-3">{{product.title}}</h2>
         <h3 class="my-3">{{product.sub_title}}</h3>
         <h3 class="my-3">{{product.plan_quantity}}</h3>
         <p>{{product.description|linebreaks}}</p>
-
+        {% if  product.lot %}
+          <div class="alert alert-success alert-dismissible">
+              <h5> LOT</h5>
+              {{product.lot}}
+          </div>
+        {% else %}
+          <div class="alert alert-danger alert-dismissible">
+            <h5>LOT</h5>
+            There Is No LOT For This Product
+          </div>
+          
+        {% endif %}
      
         <div class="card">
           <div class="card-header">

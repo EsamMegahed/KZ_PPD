@@ -12,6 +12,7 @@ urlpatterns = [
     path('create/', ProductCreate.as_view(), name='product_create'),
     path('list', ProductList.as_view(), name='product_list'),
     path('detail/<int:pk>', ProductDetail.as_view(), name='product_detail'),
+    path('update/<int:pk>', ProductUpdate.as_view(), name='product_update'),
     # Plan
     path('plan/<int:pk>', PlanDetails.as_view(), name='plan_detail'), 
     path('plan/create/<int:pk>', PlanCreate.as_view(), name='plan_create'), 

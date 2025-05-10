@@ -55,7 +55,13 @@ class UserManager(BaseUserManager):
 
         return self._create_user(username, email, password, **extra_fields)
     
+
+def user_image_upload_path(instance, filename):
+
+    return f'Users_Images/{instance.username}/{filename}'
+
 class User(AbstractUser):
+
     def random_serial_number():
         while True:
             a = randint(1000000, 9999999)
@@ -67,7 +73,7 @@ class User(AbstractUser):
     )
     role = models.CharField(_("Role"), max_length=20, choices=USER_ROLE_CHOICES, null=True,blank=True)
     phone_number = models.CharField(_("Phone Number"), max_length=14,null=True,blank=True)
-    image = models.ImageField(upload_to='Users Images/',
+    image = models.ImageField(upload_to=user_image_upload_path,
                                   validators=[FileExtensionValidator(
                                       ['png', 'jpg', 'webp', 'apng', 'avif', 'jpeg']
                                       )],null=True,blank=True)
@@ -76,16 +82,31 @@ class User(AbstractUser):
     objects = UserManager()
     
     def save(self, *args, **kwargs):
-        # Check if the role is being set to 'admin'
         if self.role == 'admin':
             self.is_staff = True
             self.is_superuser = True
         else:
-            # Optionally remove superuser status if role changes from admin
             self.is_staff = False
             self.is_superuser = False
             
         super().save(*args, **kwargs)
+    
+    # groups = models.ManyToManyField(
+    #     'auth.Group',
+    #     verbose_name='groups',
+    #     blank=True,
+    #     help_text='The groups this user belongs to.',
+    #     related_name="accounts_user_set",  # Add this
+    #     related_query_name="accounts_user",
+    # )
+    # user_permissions = models.ManyToManyField(
+    #     'auth.Permission',
+    #     verbose_name='user permissions',
+    #     blank=True,
+    #     help_text='Specific permissions for this user.',
+    #     related_name="accounts_user_set",  # Add this
+    #     related_query_name="accounts_user",
+    # )
 
     @property
     def image_URL(self):

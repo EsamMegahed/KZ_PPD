@@ -40,7 +40,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.humanize',
     # My apps
-    
     'product',
     'reports',
     # Installed Apps
@@ -157,3 +156,5 @@ LOGOUT_REDIRECT_URL = 'login'
 SESSION_COOKIE_AGE = 5400 # 3 minutes. "1209600(2 weeks)" by default
 
 SESSION_SAVE_EVERY_REQUEST = True # "False" by default
+
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 10000 

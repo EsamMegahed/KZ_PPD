@@ -16,11 +16,15 @@ def update_plan_before_delete(sender, instance, **kwargs):
             if package_size in product.package_size.all():
                 product.package_size.remove(package_size)
                 product.save()
+    
 
 @receiver(post_delete, sender=NestedPlan)
 def update_plan_after_delete(sender, instance, **kwargs):
     if hasattr(instance, 'product') and instance.product:
-        plan = Plan.objects.get(product=instance.product)
-        plan.save()
+        plan = Plan.objects.filter(product=instance.product).first()
+        if plan:  # Check if a Plan exists
+            plan.save()
+        
+
     
     

@@ -88,6 +88,7 @@ def nested_plan_report(request):
         if form.is_valid():
             selected_monthes = form.cleaned_data['months']
             selected_products = form.cleaned_data['products']
+            products_with_relations = selected_products.select_related('product').iterator()
             response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
             response['Content-Disposition'] = 'attachment; filename=Product_package_report.csv'
 
@@ -101,7 +102,7 @@ def nested_plan_report(request):
 
             writer.writerow(row)
 
-            for product in selected_products:
+            for product in products_with_relations:
                 row = []
                 total = 0
                 

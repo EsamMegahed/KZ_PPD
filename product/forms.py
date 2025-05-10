@@ -24,6 +24,7 @@ class ProductCreateForm(forms.ModelForm):
             'sub_title',
             'category',
             'description',
+            'lot',
             'image',
             ]
 
@@ -47,7 +48,7 @@ class ProductUpdateForm(forms.ModelForm):
             'category',
             'description',
             'image',
-            'package_size',
+            'lot',
             'advantge',
             'pre_harvest_heriod',
             ]

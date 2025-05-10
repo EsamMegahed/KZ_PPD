@@ -110,6 +110,24 @@ class ProductCreate(LoginRequiredMixin,RoleRequiredMixin,CreateView):
     def get_success_url(self):
         # Dynamically generate the success URL with the product ID
         return reverse_lazy('product:product_detail', kwargs={'pk': self.object.pk})
+    
+class ProductUpdate(LoginRequiredMixin,UpdateView):
+    model = Product
+    form_class = ProductUpdateForm  # Optional if you created a custom form
+    template_name = 'products/product_update.html'  # The template used to render the form
+
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['product_create_form'] = context.pop('form')  
+        context['product'] = Product.objects.get(id = self.object.pk)
+
+        return context
+    
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        return reverse_lazy('product:product_detail', kwargs={'pk': self.object.pk})
+
 
 class ProductList(FilterView,RoleRequiredMixin,ListView):
     model = Product
@@ -332,7 +350,7 @@ class NestedPlanUpdate(LoginRequiredMixin,UpdateView):
         # Call the base implementation first to get the default context
         context = super().get_context_data(**kwargs)
         context['plan_create_form'] = context.pop('form')  
-        context['product'] = Product.objects.get(id = self.kwargs.get('pk'))
+        context['product'] = Product.objects.get(id = self.object.product.pk)
 
         return context
     

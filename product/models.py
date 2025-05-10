@@ -37,12 +37,12 @@ class ActiveIngredintPercentage(models.Model):
     unit = models.CharField(_("Active Ingredint Unit"),choices=ACTIVE_INGRADINT_UNIT_CHOICES,max_length=250)
 
     def __str__(self):
-        return f'{self.product} | {self.active_ingredint} | {self.weight} | Gram'
+        return f'{self.product} | {self.active_ingredint} | {self.weight} | {self.unit}'
     
     def save(self, **kwargs):
         if self.unit == 'kg':
             self.weight *= 1000 
-            self.unit = 'gram'
+            self.unit = 'g'
         if self.unit == 'L':
             self.weight *= 1000 
             self.unit = 'mL'
@@ -59,10 +59,13 @@ class PackageSize(models.Model):
     def __str__(self):
         return f'{self.package_name } : {self.size}'
 
+def agriclture_records_upload_path(instance, filename):
+
+    return f'Agriclture_Records/{instance.record_name}/{filename}'
 
 class AgricltureRecords(models.Model):
     record_name = models.CharField(_("Record Name"),max_length=100)
-    image = models.FileField(upload_to='Agriclture Records/',
+    image = models.FileField(upload_to=agriclture_records_upload_path,
                                   validators=[FileExtensionValidator(
                                       ['png', 'jpg', 'webp', 'apng', 'avif', 'jpeg']
                                       )])
@@ -203,7 +206,7 @@ class Plan(BasePlan):
 
 class NestedPlan(BasePlan):
     product = models.ForeignKey('Product',related_name='product_nested_plan',on_delete=models.CASCADE)
-    package_size = models.ForeignKey(PackageSize,related_name='package_nested_plan',on_delete=models.CASCADE)
+    package_size = models.ForeignKey(PackageSize,related_name='package_nested_plan',on_delete=models.SET_NULL,null=True)
     is_has_record = models.BooleanField(default=False)
     def __str__(self):
         return str(f"{self.product} | {self.quantity_sum} For {self.package_size}")
@@ -246,17 +249,23 @@ class PlanHistory(BasePlan):
         product.save()
         super().save(**kwargs)
 
+
+def product_image_upload_path(instance, filename):
+
+    return f'Product_Images/{instance.title}/{filename}'
+
 class Product(models.Model):
     title = models.CharField(_("Title"),max_length=250)
     sub_title = models.CharField(_("Sub Title"),max_length=250)
     description = models.TextField(_("Description"))
-    image = models.ImageField(upload_to='Product Images/',
+    image = models.ImageField(upload_to=product_image_upload_path,
                                   validators=[FileExtensionValidator(
                                       ['png', 'jpg', 'webp', 'apng', 'avif', 'jpeg']
                                       )])
+    lot = models.TextField(_("LOT"),blank=True,null=True)
     advantge = models.TextField(_("Advantge"),blank=True,null=True)
     pre_harvest_heriod = models.TextField(_("Pre Harvest Heriod"),blank=True,null=True)
-    category = models.ForeignKey(Category,related_name='category',on_delete=models.CASCADE)
+    category = models.ForeignKey(Category,related_name='category',on_delete=models.SET_NULL,null=True)
     package_size = models.ManyToManyField(PackageSize,related_name='package_size_m2m',blank=True)
     plan_quantity= models.IntegerField(_("Plan Quantity"),default=0,blank=True,null=True)
     plan_description = models.TextField(_("Plan Description"),blank=True,null=True)

@@ -63,7 +63,7 @@ Package PLan Report
                     <th>Title</th>
                     <th>Package</th>
                     <th>Category</th>
-                    <th>Image</th>
+                    {% comment %} <th>Image</th> {% endcomment %}
                     <th>Plan</th>
 
                 </tr>
@@ -80,15 +80,16 @@ Package PLan Report
                     <td>{{ product.product }}</td>
                     <td>{{ product.package_size }}</td>
                     <td>{{ product.product.category }}</td>
-                    <td>
+                    {% comment %} <td>
                       <img class="direct-chat-img" src="{{product.product.relative_path}}" alt="message user image">
-                    </td>
+                    </td> {% endcomment %}
                     <td>{{ product.quantity_sum }}</td>
                     <!-- Add other fields you want to display -->
                 </tr>
                 {% endfor %}
               </tbody>
             </table>
+            <div>Selected: <span id="selectedCount">0</span></div>
             <div class="card-footer">
               <button type="submit" class="btn btn-outline-success btn-block" >
                 <i class="fas fa-download"></i> Generate CSV
@@ -102,15 +103,43 @@ Package PLan Report
 
 
 
-
-
 <script>
-    document.getElementById('selectAll').addEventListener('click', function(e) {
-        var checkboxes = document.getElementsByClassName('item-checkbox');
-        for (var i = 0; i < checkboxes.length; i++) {
-            checkboxes[i].checked = e.target.checked;
-        }
+  document.addEventListener('DOMContentLoaded', function() {
+    // Get the "Select All" checkbox
+    const selectAll = document.getElementById('selectAll');
+    
+    // Exit if "Select All" doesn't exist (prevents errors)
+    if (!selectAll) {
+        console.error("Element with ID 'selectAll' not found!");
+        return;
+    }
+
+    // Function to update the selected count
+    function updateSelectedCount() {
+        const checkedBoxes = document.querySelectorAll('.item-checkbox:checked');
+        const checkedCount = checkedBoxes.length;
+        document.getElementById('selectedCount').textContent = checkedCount;
+        console.log(checkedCount + ' items selected');
+    }
+
+    // Toggle all checkboxes when "Select All" is clicked
+    selectAll.addEventListener('click', function(e) {
+        const checkboxes = document.querySelectorAll('.item-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = e.target.checked;
+        });
+        updateSelectedCount();
     });
+
+    // Add change listeners to all checkboxes
+    const checkboxes = document.querySelectorAll('.item-checkbox');
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateSelectedCount);
+    });
+
+    // Initialize count
+    updateSelectedCount();
+});
 </script>
 
 {% endblock content %}
