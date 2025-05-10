@@ -16,8 +16,6 @@ def general_plan_report(request):
 
             selected_monthes = form.cleaned_data['months']
             selected_products = form.cleaned_data['products']
-            products_with_relations = selected_products.select_related('product_plan').iterator()
-
             response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
             response['Content-Disposition'] = 'attachment; filename=Product_report.csv'
 
@@ -37,7 +35,22 @@ def general_plan_report(request):
                 try:
                     plan = product.product_plan
                 except Plan.DoesNotExist:
-                    plan = None
+                    
+                    class DummyPlan:
+                        january = 0
+                        february = 0
+                        march = 0
+                        april = 0
+                        may = 0
+                        june = 0
+                        july = 0
+                        august = 0
+                        september = 0
+                        october = 0
+                        november = 0
+                        december = 0
+                        quantity_sum = 0
+                    plan = DummyPlan()
 
                 for mothe in selected_monthes:
                     value = getattr(plan,mothe)
