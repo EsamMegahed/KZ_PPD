@@ -2,18 +2,37 @@
 {% load static %} 
 {% load i18n %} 
 {% load bootstrap4%}
+
 {% block title %} 
-{{product.title}} 
+{{product.title}} Agriclture Registrations
 {% endblock title %} 
+
+{% block products_menu %}
+menu-open
+{% endblock products_menu %}
+{% block products %}
+active 
+{% endblock products %}
+
+{% block product_list %}
+active 
+{% endblock product_list %}
+
 {% block header %}
-Product 
+    <a href="{% url 'product:product_detail' product.id %}">
+        {{product.title}}
+    </a>
 {% endblock header %} 
+
 {% block sec_header %} 
 Products 
 {% endblock sec_header %} 
+
 {% block page %}
- Product List 
+Product List / {{product.title}} / Agriclture Registrations / Create
 {% endblock page %}
+
+
 {% block content%}
 <section class="content">
     <div class="container-fluid">
@@ -22,7 +41,7 @@ Products
                 <!-- general form elements -->
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">{% translate 'Saved Records' %}</h3>
+                        <h3 class="card-title">{% translate 'Saved Registrations' %}</h3>
                     </div>
                     <!-- /.card-header -->
                     <div class="card-body p-0">
@@ -41,6 +60,11 @@ Products
                                               <a href="{{record.image.url}}" class="link-black text-lg">
                                                 <i class="far fa-fw fa-image"></i> {{record.record_name}}
                                               </a>
+                                              {% if  record.Check_active == True %}
+                                                <i class="fas fa-circle text-success"></i>
+                                              {% else %}
+                                              <i class="fas fa-circle text-danger"></i>
+                                              {% endif %}
                                             </p>
                                             <div class="row">
                                                 <div class="col-md-6 text-left">
@@ -54,6 +78,7 @@ Products
                                                         <i class="far fa-fw fa-calendar"></i> End Date 
                                                         {{record.end_date|date:"Y-m-d"}}
                                                     </h6>
+                                                    
                                                 </div>
                                             </div>
                                             <div class="card-body">
@@ -76,7 +101,7 @@ Products
             <div class="col-md-3">
                 <div class="card card-primary">
                     <div class="card-header">
-                        <h3 class="card-title">{% translate 'Add New Record' %}</h3>
+                        <h3 class="card-title">{% translate 'Add New Registration' %}</h3>
                     </div>
                     <!-- /.card-header -->
                     <!-- form start -->

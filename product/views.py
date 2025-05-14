@@ -5,7 +5,7 @@ from django_filters.views import FilterView
 from .fillters import ProductFilter
 from .forms import *
 from django.contrib.auth.mixins import LoginRequiredMixin,PermissionRequiredMixin
-from django.db.models import Count, Sum, Exists, OuterRef
+from django.db.models import Count, Sum, Exists, OuterRef,Case, When, Value, BooleanField
 from django.urls import reverse_lazy
 from accounts.permissions import RoleRequiredMixin
 from django.core.cache import cache
@@ -23,9 +23,9 @@ class HomeView(LoginRequiredMixin,TemplateView):
         products_data['total_products'] = products.aggregate(total= Count('id'))
         products_data['total_packages'] = products.aggregate(total = Sum('plan_quantity'))
         products_data['last_updated_product'] = products.order_by('-Updated_at')[:5]
-
+        
         records_count_add = products.annotate(
-            has_record=Exists(AgricltureRecords.objects.filter(product=OuterRef('pk')))
+            has_record=Exists(AgricltureRecords.objects.filter(product=OuterRef('pk'),active=True))
         )
         products_data['total_records'] = records_count_add.filter(has_record=True).count()
         return products_data
@@ -146,7 +146,14 @@ class ProductList(FilterView,RoleRequiredMixin,ListView):
             queryset = cache.get(cache_key)
             if not queryset:
                 queryset = super().get_queryset()
-                queryset = queryset.select_related('category').prefetch_related('package_size')
+                
+                # queryset = queryset.annotate(
+                #     has_active_record=Exists(
+                #         AgricltureRecords.objects.filter(
+                #         product=OuterRef('pk'),
+                #         active=True
+                #     )))
+                
                 cache.set(cache_key, queryset, timeout=60*15)  # Cache for 15 minutes
             return queryset
 
@@ -193,7 +200,7 @@ class ProductDetail(LoginRequiredMixin,DetailView):
     
     def get_active_ingredint(self):
         obj = self.get_object()
-        ingredients = ActiveIngredintPercentage.objects.filter(product=obj)
+        ingredients = ActiveIngredintPercentage.objects.filter(product=obj).order_by('unit')
         total_sum  = ingredients.aggregate(total_precent = Sum('weight'))
         context = {}
         annotated_ingredients = []
@@ -403,21 +410,23 @@ class ActiveIngredintPercentageCreate(LoginRequiredMixin,CreateView):
         # Call the base implementation first to get the default context
         context = super().get_context_data(**kwargs)
         context['active_ingradint_form'] = context.pop('form')  
-        context['product_id'] = self.kwargs.get('pk') 
+        context['product'] = self.get_product()
         context['active_ingredints'] = self.get_active_ingredint()
         return context
     
     def form_valid(self, form):
-
         product_id = self.kwargs.get('pk')
         product = Product.objects.get(id = product_id)
         form.instance.product = product
-        
         return super().form_valid(form)
+    
+    def get_product(self):
+        product = Product.objects.get(pk=self.kwargs.get('pk') )
+        return product
     
     def get_active_ingredint(self):
         product_id = self.kwargs.get('pk')
-        ingredients = ActiveIngredintPercentage.objects.filter(product__pk=product_id)
+        ingredients = ActiveIngredintPercentage.objects.filter(product__pk=product_id).order_by('unit')
         total_sum  = ingredients.aggregate(total_precent = Sum('weight')) 
         context = {}
         annotated_ingredients = []
@@ -451,7 +460,7 @@ class AgricltureRecordsCreate(LoginRequiredMixin,CreateView):
         # Call the base implementation first to get the default context
         context = super().get_context_data(**kwargs)
         context['agriclture_records_form'] = context.pop('form')  
-        context['product_id'] = self.kwargs.get('pk') 
+        context['product'] = self.get_product() 
         context['saved_records'] = self.saved_records()
         return context
 
@@ -460,6 +469,10 @@ class AgricltureRecordsCreate(LoginRequiredMixin,CreateView):
         product = Product.objects.get(id = product_id)
         form.instance.product = product
         return super().form_valid(form)
+    
+    def get_product(self):
+        product = Product.objects.get(pk=self.kwargs.get('pk') )
+        return product
     
     def saved_records(self):
         product_id = self.kwargs.get('pk')
@@ -485,7 +498,7 @@ class ProductFileCreate(LoginRequiredMixin,CreateView):
         # Call the base implementation first to get the default context
         context = super().get_context_data(**kwargs)
         context['product_file_form'] = context.pop('form')  
-        context['product_id'] = self.kwargs.get('pk') 
+        context['product'] = self.get_product() 
         context['saved_files'] = self.saved_files()
         return context
 
@@ -494,6 +507,10 @@ class ProductFileCreate(LoginRequiredMixin,CreateView):
         product = Product.objects.get(id = product_id)
         form.instance.product = product
         return super().form_valid(form)
+    
+    def get_product(self):
+        product = Product.objects.get(pk=self.kwargs.get('pk') )
+        return product
     
     def saved_files(self):
         product_id = self.kwargs.get('pk')

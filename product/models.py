@@ -1,9 +1,10 @@
 from django.db import models
 from django.utils.translation import gettext as _
 import os
+from django.utils import timezone
 from project import settings
 from django.core.validators import FileExtensionValidator
-from django.db.models import Sum
+from django.db.models import Sum, Exists, OuterRef
 # Create your models here.
 
 ACTIVE_INGRADINT_UNIT_CHOICES = (
@@ -63,8 +64,9 @@ def agriclture_records_upload_path(instance, filename):
 
     return f'Agriclture_Records/{instance.record_name}/{filename}'
 
+
 class AgricltureRecords(models.Model):
-    record_name = models.CharField(_("Record Name"),max_length=100)
+    record_name = models.CharField(_("Registration Name"),max_length=100)
     image = models.FileField(upload_to=agriclture_records_upload_path,
                                   validators=[FileExtensionValidator(
                                       ['png', 'jpg', 'webp', 'apng', 'avif', 'jpeg']
@@ -74,10 +76,25 @@ class AgricltureRecords(models.Model):
     end_date = models.DateField(null=True,blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     Updated_at = models.DateTimeField(auto_now=True)
+    active = models.BooleanField(default=False)
 
     @property
     def relative_path(self):
         return os.path.relpath(self.image.url, settings.MEDIA_ROOT)
+    
+    @property
+    def Check_active(self, save=True):
+        """Automatically checks if today is between start and end dates"""
+        today = timezone.now().date()
+        # if self.start_date <= today <= self.end_date:
+        if self.start_date <= today <= self.end_date :
+            self.active = True
+            self.save()
+            return True
+        else :
+            self.active = False
+            self.save()
+            return False
     
     def __str__(self):
         return self.record_name
@@ -281,6 +298,21 @@ class Product(models.Model):
     def relative_path(self):
         return os.path.relpath(self.image.url, settings.MEDIA_ROOT)
     
+    def check_for_active_records(self):
+        """Check if this product has any active agriculture records"""
+        return self.agriclture_records.filter(active=True).exists()
+
+    @classmethod
+    def check_for_active_recordss(cls):
+        return cls.objects.annotate(
+        has_active_records=Exists(
+            AgricltureRecords.objects.filter(
+                product=OuterRef('pk'),
+                active=True
+            )
+        )
+    )
+
     class Meta:
         indexes = [
             models.Index(fields=['title']),

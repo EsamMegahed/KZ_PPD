@@ -66,7 +66,7 @@ Product List
               <th>Category</th>
               {% comment %} <th>Image</th> {% endcomment %}
               <th >Plan</th>
-              <th style="width: 40px">Records</th>
+              <th style="width: 40px">Registration</th>
             </tr>
           </thead>
           <tbody>
@@ -84,10 +84,15 @@ Product List
                 {{product.plan_quantity}}
               </td>
               <td>
-                {% if product.agriclture_records.all %}
+                {% if product.check_for_active_records == True %}
+                <div class="text-center">
                   <i class="fas fa-circle text-success"></i>
+                </div>
+                  
                 {% else %}
+                <div class="text-center">
                   <i class="fas fa-circle text-danger"></i>
+                </div>
                 {% endif %}
               </td>
             </tr>

@@ -3,18 +3,38 @@
 {% load i18n %} 
 {% load humanize %}
 {% load bootstrap4%}
+
+
 {% block title %} 
-{{product.title}} 
+{{product.title}} Active Ingredint
 {% endblock title %} 
+
+{% block products_menu %}
+menu-open
+{% endblock products_menu %}
+{% block products %}
+active 
+{% endblock products %}
+
+{% block product_list %}
+active 
+{% endblock product_list %}
+
 {% block header %}
-Product 
+<a href="{% url 'product:product_detail' product.id %}">
+        {{product.title}}
+</a>
 {% endblock header %} 
+
 {% block sec_header %} 
 Products 
 {% endblock sec_header %} 
+
 {% block page %}
- Product List 
+Product List / {{product.title}} / Active Ingredint
 {% endblock page %}
+
+
 {% block content%}
 <section class="content">
     <div class="container-fluid">
@@ -33,7 +53,8 @@ Products
                                     <th style="width: 10px">#</th>
                                     <th>Material</th>
                                     <th>Weight</th>
-                                    <th style="width: 40px">Label</th>
+                                    <th style="width: 40px">Unit</th>
+                                    <th style="width: 40px">Precentage</th>
                                   </tr>
                             </thead>
                             <tbody>
@@ -43,18 +64,13 @@ Products
                                     <td>{{active_ingredint.active_ingredint}}</td>
                                     <td>{{active_ingredint.weight}} </td>
                                     <td>{{active_ingredint.unit}} </td>
-                                    {% comment %} <td>
-                                    <div class="progress progress-xs">
-                                        <div class="progress-bar progress-bar-danger" style="width: {{active_ingredint.percent}}%"></div>
-                                    </div>
-                                    </td> {% endcomment %}
                                     <td><span class="badge bg-warning">{{active_ingredint.percent}}%</span></td>
                                 </tr>
                                 {% endfor %}
                                 <tr>
                                 <td>Total Weight</td>
                                 <td></td>
-                                <td>{{active_ingredints.total_sum.total_precent|intcomma  }} Gram</td>
+                                <td>{{active_ingredints.total_sum.total_precent|intcomma}}</td>
                                 <td></td>
                                 
                                 </tr>
