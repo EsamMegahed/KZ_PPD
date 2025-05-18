@@ -448,8 +448,8 @@ Product List / {{product.title}}
     var areaChartData = {
       labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
       datasets: [
-        {
-          label: '{{plan_data.year|date:"Y"}} ( Total : {{plan_data.quantity_sum}} )',
+        { 
+          label: '{% now "Y" %} ( Total : {{plan_data.quantity_sum}} )',
           backgroundColor     : '#007bff',
           borderColor         : '#007bff',
           pointRadius          : false,

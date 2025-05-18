@@ -15,7 +15,7 @@ urlpatterns = [
     path('update/<int:pk>', ProductUpdate.as_view(), name='product_update'),
     # Plan
     path('plan/<int:pk>', PlanDetails.as_view(), name='plan_detail'), 
-    path('plan/create/<int:pk>', PlanCreate.as_view(), name='plan_create'), 
+    # path('plan/create/<int:pk>', PlanCreate.as_view(), name='plan_create'), 
     # Nested Plan
     path('plan/nested/<int:pk>', NestedPlansDetails.as_view(), name='nested_plan_detail'), 
     path('plan/nested/create/<int:pk>', NestedPlanCreate.as_view(), name='nested_plan_create'),
@@ -41,4 +41,14 @@ urlpatterns = [
 
     # Package Size 
     path('package_size/create', PackageSizeCreate.as_view(), name='package_size_create'), 
+
+    # Delete Section
+    path('delete/view', DeleteView.as_view(), name='delete_view'), 
+
+    # Product
+    path('delete/<int:pk>', product_delete, name='product_delete'),
+    path('category/delete/<int:pk>', category_delete, name='category_delete'),
+    path('package_size/delete/<int:pk>', package_size_delete, name='package_size_delete'),
+    path('active_ingredint/delete/<int:pk>', active_ingredint_delete, name='active_ingredint_delete'),
+
 ]

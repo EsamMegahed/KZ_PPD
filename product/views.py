@@ -1,14 +1,20 @@
 from .models import Product,PlanHistory,Plan,AgricltureRecords,NestedPlan,ActiveIngredintPercentage,Category,ActiveIngredint,PackageSize
 from django.contrib.auth import get_user_model
-from django.views.generic import ListView,DetailView,CreateView,UpdateView,TemplateView
+from django.views.generic import ListView,DetailView,CreateView,UpdateView,TemplateView,DeleteView,View
 from django_filters.views import FilterView
 from .fillters import ProductFilter
 from .forms import *
 from django.contrib.auth.mixins import LoginRequiredMixin,PermissionRequiredMixin
 from django.db.models import Count, Sum, Exists, OuterRef,Case, When, Value, BooleanField
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy,reverse
+from django.http import HttpResponseRedirect
 from accounts.permissions import RoleRequiredMixin
+from django.shortcuts import get_object_or_404
 from django.core.cache import cache
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+
+
 
 
 User = get_user_model()
@@ -226,30 +232,30 @@ class ProductDetail(LoginRequiredMixin,DetailView):
 
 # --------- Start Plan Section ---------
 
-class PlanCreate(LoginRequiredMixin,CreateView):
-    model = Plan
-    form_class = PlanCreateForm  
-    template_name = 'products/plan_create.html'
+# class PlanCreate(LoginRequiredMixin,CreateView):
+#     model = Plan
+#     form_class = PlanCreateForm  
+#     template_name = 'products/plan_create.html'
 
-    def form_valid(self, form):
-        product_id = self.kwargs.get('pk')
-        product = Product.objects.get(id = product_id)
-        if Plan.objects.filter(product=product).exists():
-            form.add_error(None, 'This product already has a plan Please Go Back')
-            return self.form_invalid(form)
-        form.instance.product = product
-        return super().form_valid(form)
+#     def form_valid(self, form):
+#         product_id = self.kwargs.get('pk')
+#         product = Product.objects.get(id = product_id)
+#         if Plan.objects.filter(product=product).exists():
+#             form.add_error(None, 'This product already has a plan Please Go Back')
+#             return self.form_invalid(form)
+#         form.instance.product = product
+#         return super().form_valid(form)
 
-    def get_context_data(self, **kwargs):
-        # Call the base implementation first to get the default context
-        context = super().get_context_data(**kwargs)
-        context['plan_create_form'] = context.pop('form')  
-        context['product'] = Product.objects.get(id = self.kwargs.get('pk'))
-        return context
+#     def get_context_data(self, **kwargs):
+#         # Call the base implementation first to get the default context
+#         context = super().get_context_data(**kwargs)
+#         context['plan_create_form'] = context.pop('form')  
+#         context['product'] = Product.objects.get(id = self.kwargs.get('pk'))
+#         return context
     
-    def get_success_url(self):
-        # Dynamically generate the success URL with the product ID
-        return reverse_lazy('product:plan_detail', kwargs={'pk': self.object.pk})
+#     def get_success_url(self):
+#         # Dynamically generate the success URL with the product ID
+#         return reverse_lazy('product:plan_detail', kwargs={'pk': self.object.pk})
 
 
 
@@ -610,6 +616,84 @@ class PackageSizeCreate(LoginRequiredMixin,CreateView):
 
 
 
+# --------- Start Delete Section --------- 
+
+class DeleteView(LoginRequiredMixin,RoleRequiredMixin,TemplateView):
+    template_name= "delete/delete_view.html"
+    required_roles = ['admin']
+
+    def get_products(self):
+        return Product.objects.all()
+    
+    def get_package_sizes(self):
+        return PackageSize.objects.all().annotate(
+            his_products=Count('package_size_m2m')).order_by('-his_products')
+
+    
+    def get_categories(self):
+        return Category.objects.all().annotate(
+            his_products=Count('category')).order_by('-his_products')
+    
+    def get_active_ingredint(self):
+        return ActiveIngredint.objects.all().annotate(
+            his_products=Count('active_ingredint__product', distinct=True)).order_by('-his_products')
+    
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['products'] = self.get_products()
+        context['package_sizes'] = self.get_package_sizes()
+        context['categories'] = self.get_categories()
+        context['active_ingredints'] = self.get_active_ingredint()
+     
+        return context
+
+
+@login_required
+def product_delete(request, pk):
+    if request.user.role == 'admin' :
+        product = Product.objects.get(pk=pk)
+        product.delete()
+        return HttpResponseRedirect(
+            reverse("product:delete_view")
+        )
+    else:
+        raise PermissionDenied
+    
+@login_required
+def category_delete(request, pk):
+    if request.user.role == 'admin' :
+        category = Category.objects.get(pk=pk)
+        category.delete()
+        return HttpResponseRedirect(
+            reverse("product:delete_view")
+        )
+    else:
+        raise PermissionDenied
+    
+@login_required
+def package_size_delete(request, pk):
+    if request.user.role == 'admin' :
+        package_size = PackageSize.objects.get(pk=pk)
+        package_size.delete()
+        return HttpResponseRedirect(
+            reverse("product:delete_view")
+        )
+    else:
+        raise PermissionDenied
+    
+@login_required
+def active_ingredint_delete(request, pk):
+    if request.user.role == 'admin' :
+        active_ingredint = ActiveIngredint.objects.get(pk=pk)
+        active_ingredint.delete()
+        return HttpResponseRedirect(
+            reverse("product:delete_view")
+        )
+    else:
+        raise PermissionDenied
+
+# --------- End Delete Section ---------   
 
 
 

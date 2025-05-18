@@ -28,6 +28,9 @@ class ActiveIngredint(models.Model):
     active_ingredint_name = models.CharField(_("Active Ingredint Name"),max_length=250)
     def __str__(self):
         return self.active_ingredint_name
+    
+    class Meta:
+        ordering = ['active_ingredint_name']
 
 
 
@@ -143,7 +146,7 @@ class BasePlan(models.Model):
     october = models.PositiveIntegerField(_("October"),default=0,null=True,blank=True)
     november = models.PositiveIntegerField(_("November"),default=0,null=True,blank=True)
     december = models.PositiveIntegerField(_("December"),default=0,null=True,blank=True)
-    description = models.TextField(_("Description"))
+    description = models.TextField(_("Description"),null=True,blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     Updated_at = models.DateTimeField(auto_now=True)
 
@@ -171,7 +174,7 @@ class BasePlan(models.Model):
         return int(quantity)
     
 class Plan(BasePlan):
-    year = models.DateField(_("Date Of Plan"),null=True,blank=True)
+    
     product = models.OneToOneField('Product',related_name='product_plan',on_delete=models.CASCADE)
     
     def __str__(self):
@@ -274,7 +277,7 @@ def product_image_upload_path(instance, filename):
 class Product(models.Model):
     title = models.CharField(_("Title"),max_length=250)
     sub_title = models.CharField(_("Sub Title"),max_length=250)
-    description = models.TextField(_("Description"))
+    description = models.TextField(_("Description"),null=True,blank=True)
     image = models.ImageField(upload_to=product_image_upload_path,
                                   validators=[FileExtensionValidator(
                                       ['png', 'jpg', 'webp', 'apng', 'avif', 'jpeg']
@@ -302,16 +305,16 @@ class Product(models.Model):
         """Check if this product has any active agriculture records"""
         return self.agriclture_records.filter(active=True).exists()
 
-    @classmethod
-    def check_for_active_recordss(cls):
-        return cls.objects.annotate(
-        has_active_records=Exists(
-            AgricltureRecords.objects.filter(
-                product=OuterRef('pk'),
-                active=True
-            )
-        )
-    )
+    # @classmethod
+    # def check_for_active_recordss(cls):
+    #     return cls.objects.annotate(
+    #     has_active_records=Exists(
+    #         AgricltureRecords.objects.filter(
+    #             product=OuterRef('pk'),
+    #             active=True
+    #         )
+    #     )
+    # )
 
     class Meta:
         indexes = [

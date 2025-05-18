@@ -26,5 +26,9 @@ def update_plan_after_delete(sender, instance, **kwargs):
             plan.save()
         
 
-    
-    
+@receiver(post_save, sender=Product)
+def create_plan_when_product_create(sender, instance, created, **kwargs):
+    if created:
+        Plan.objects.create(
+            product = instance
+        )

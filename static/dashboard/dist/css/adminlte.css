@@ -55840,3 +55840,8 @@ a.text-muted:hover {
 }
 
 /*# sourceMappingURL=adminlte.css.map */
+
+
+.active-danger {
+  color: #dc3545;
+}

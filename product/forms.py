@@ -54,20 +54,20 @@ class ProductUpdateForm(forms.ModelForm):
             ]
 #----- End Product -----
 
-class PlanCreateForm(forms.ModelForm):
+# class PlanCreateForm(forms.ModelForm):
 
-    year = forms.DateField(
-        label=_('Date Of Plan'),
-        required=True,
-        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
-        input_formats=["%Y-%m-%d"],)
+#     # year = forms.DateField(
+#     #     label=_('Date Of Plan'),
+#     #     required=True,
+#     #     widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+#     #     input_formats=["%Y-%m-%d"],)
 
-    class Meta:
-        model = Plan
-        fields = [
-            'year',
-            'description',
-            ]
+#     class Meta:
+#         model = Plan
+#         fields = [
+#             # 'year',
+#             # 'description',
+#             ]
         
 class NestedPlanForm(forms.ModelForm):
     class Meta:
@@ -105,6 +105,7 @@ class NestedPlanUpdateForm(forms.ModelForm):
             'october',
             'november',
             'december',
+            'package_size',
             'is_has_record',
             ]
 
@@ -170,7 +171,7 @@ class ActiveIngredintPercentageCreateForm(forms.ModelForm):
             'unit',
             'weight',
             ]
-
+ 
 class CategoryCreateForm(forms.ModelForm):
 
     class Meta:

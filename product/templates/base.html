@@ -77,6 +77,16 @@
           <a href="{% url 'accounts:profile' request.user.pk%}" class="d-block">{{request.user|capfirst}}</a>
         </div>
       </div>
+      <form action="{% url 'product:product_list' %}" method="get" class="form-inline">
+          <div class="input-group" data-widget="sidebar-search">
+            <input class="form-control form-control-sidebar" type="search" placeholder="Search" aria-label="Search">
+            <div class="input-group-append">
+              <button type="submit" class="btn btn-sidebar">
+                <i class="fas fa-search fa-fw"></i>
+              </button>
+            </div>
+          </div>
+      </form>
       <!-- Sidebar Menu -->
       {% if  request.user.role %}
       <nav class="mt-2">
@@ -194,19 +204,19 @@
               </li>
             </ul>
           </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link danger" style="color:#e74c3c;">
-              <i class="nav-icon fas fa-exclamation-triangle"></i>
+          <li class="nav-item {% block danger_zone_menu %}{% endblock danger_zone_menu %}">
+            <a href="#" class="nav-link {% block danger_zone %}{% endblock danger_zone %}" >
+              <i class="nav-icon fas fa-exclamation-triangle" style="color:#dc3545"></i>
               <p>
                 Danger Zone
                 <i class="fas fa-angle-left right"></i>
               </p>
             </a>
             <ul class="nav nav-treeview">
-              <li class="nav-item">
-                <a href="pages/tables/simple.html" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>Users List</p>
+              <li class="nav-item ">
+                <a href="{% url 'product:delete_view' %}" class="nav-link {% block delete_view %}{% endblock delete_view %}">
+                  <i class="far fa-circle nav-icon danger"></i>
+                  <p>Delete View</p>
                 </a>
               </li>
             </ul>

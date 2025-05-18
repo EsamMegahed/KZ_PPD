@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %} 
+{% load bootstrap4 %}
+
+
+{% block title %} 
+Delete View
+{% endblock title %} 
+
+{% block danger_zone_menu %}
+menu-open
+{% endblock danger_zone_menu %}
+
+{% block danger_zone %}
+active 
+{% endblock danger_zone %}
+
+{% block delete_view %}
+active
+{% endblock delete_view %}
+
+{% block header %}
+Delete View
+{% endblock header %} 
+
+{% block sec_header %} 
+Danger Zone 
+{% endblock sec_header %} 
+
+{% block page %}
+Delete View
+{% endblock page %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card card-danger">
+            <div class="card-header">
+                <h3 class="card-title">Categories</h3>
+                
+                <div class="card-tools">
+            
+                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <button type="button" class="btn btn-tool" data-card-widget="remove">
+                    <i class="fas fa-times"></i>
+                </button>
+                </div>
+            </div>
+            <div class="card-body" >
+                <div class="row">
+                <div class="col-md-12">
+                    
+                    <div class="card">
+                    
+                        <div class="card-body p-0">
+                        <table class="table table-striped">
+                            <thead>
+                            <tr class="text-center">
+                                <th style="width: 10px">#</th>
+                                <th style="width: 60%">Title</th>
+                                <th style="width: 10%">Products</th>
+                                <th>Delete</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for category in categories %}
+                                <tr class="text-center">
+                                    <td>{{forloop.counter}}</td>
+                                    <td>{{category.name}}</td>
+                                    <td>{{category.his_products}}</td>
+                                
+                                    <td>
+                                        <a href="{% url 'product:category_delete' category.pk %}">
+                                            <button type="button" class="btn btn-block btn-outline-danger btn-sm" 
+                                            onclick="return confirm('Are you sure you want to delete this item if you delete it you will delete nested items that conected to this item ?');">
+                                                Delete
+                                            </button>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                        </div>
+ 
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card card-danger">
+            <div class="card-header">
+                <h3 class="card-title">Package Size</h3>
+                
+                <div class="card-tools">
+            
+                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <button type="button" class="btn btn-tool" data-card-widget="remove">
+                    <i class="fas fa-times"></i>
+                </button>
+                </div>
+            </div>
+            <div class="card-body" >
+                <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body p-0">
+                        <table class="table table-striped">
+                            <thead>
+                            <tr class="text-center">
+                                <th style="width: 10px">#</th>
+                                <th style="width:60%">Title</th>
+                                <th style="width:10%">Products</th>
+                                <th>Delete</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for package_size in package_sizes %}
+                                <tr class="text-center">
+                                    <td>{{forloop.counter}}</td>
+                                    <td>{{package_size.package_name}} : ({{package_size.size}})</td>
+                                    <td>{{package_size.his_products}}</td>
+                                
+                                    <td>
+                                        <a href="{% url 'product:package_size_delete' package_size.pk %}">
+                                            <button type="button" class="btn btn-block btn-outline-danger btn-sm" 
+                                            onclick="return confirm('Are you sure you want to delete this item if you delete it you will delete nested items that conected to this item ?');">
+                                                Delete
+                                            </button>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                        </div>
+ 
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card card-danger">
+            <div class="card-header">
+                <h3 class="card-title">Active Ingredints</h3>
+                
+                <div class="card-tools">
+            
+                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <button type="button" class="btn btn-tool" data-card-widget="remove">
+                    <i class="fas fa-times"></i>
+                </button>
+                </div>
+            </div>
+            <div class="card-body" >
+                <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body p-0">
+                        <table class="table table-striped">
+                            <thead>
+                            <tr class="text-center">
+                                <th style="width: 10px">#</th>
+                                <th style="width:60%">Title</th>
+                                <th style="width: 10%">Products</th>
+                                <th>Delete</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for active_ingredint in active_ingredints %}
+                                <tr class="text-center">
+                                    <td>{{forloop.counter}}</td>
+                                    <td>{{active_ingredint.active_ingredint_name}}</td>
+                                    <td>{{active_ingredint.his_products}}</td>
+                                
+                                    <td>
+                                        <a href="{% url 'product:active_ingredint_delete' active_ingredint.pk %}">
+                                            <button type="button" class="btn btn-block btn-outline-danger btn-sm" 
+                                            onclick="return confirm('Are you sure you want to delete this item if you delete it you will delete nested items that conected to this item ?');">
+                                                Delete
+                                            </button>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                        </div>
+ 
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-danger">
+            <div class="card-header">
+                <h3 class="card-title">Products</h3>
+                
+                <div class="card-tools">
+            
+                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <button type="button" class="btn btn-tool" data-card-widget="remove">
+                    <i class="fas fa-times"></i>
+                </button>
+                </div>
+            </div>
+            <div class="card-body" >
+                <div class="row">
+                <div class="col-md-12">
+                    
+                    <div class="card">
+                    
+                        <div class="card-body p-0">
+                        <table class="table table-striped">
+                            <thead>
+                            <tr class="text-center">
+                                <th style="width: 10px">#</th>
+                                <th style="width: 60%">Title</th>
+                                <th>Delete</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for product in products %}
+                                <tr class="text-center">
+                                    <td>{{forloop.counter}}</td>
+                                    <td> <a href="{% url 'product:product_detail' product.pk%}">{{product.title}}</a></td>
+                                
+                                    <td>
+                                        <a href="{% url 'product:product_delete' product.pk%}">
+                                            <button type="button" class="btn btn-block btn-outline-danger btn-sm" 
+                                            onclick="return confirm('Are you sure you want to delete this item if you delete it you will delete nested items that conected to this item ?');">
+                                                Delete
+                                            </button>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                        </div>
+ 
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
