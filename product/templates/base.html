@@ -77,9 +77,10 @@
           <a href="{% url 'accounts:profile' request.user.pk%}" class="d-block">{{request.user|capfirst}}</a>
         </div>
       </div>
+      {% if  request.user.role %}
       <form action="{% url 'product:product_list' %}" method="get" class="form-inline">
-          <div class="input-group" data-widget="sidebar-search">
-            <input class="form-control form-control-sidebar" type="search" placeholder="Search" aria-label="Search">
+          <div class="input-group" >
+            <input class="form-control form-control-sidebar" name="title" value="{{ request.GET.title }}" type="search" placeholder="Search" aria-label="Search">
             <div class="input-group-append">
               <button type="submit" class="btn btn-sidebar">
                 <i class="fas fa-search fa-fw"></i>
@@ -88,7 +89,7 @@
           </div>
       </form>
       <!-- Sidebar Menu -->
-      {% if  request.user.role %}
+      
       <nav class="mt-2">
         <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
           <!-- Add icons to the links using the .nav-icon class
