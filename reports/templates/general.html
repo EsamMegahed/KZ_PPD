@@ -49,7 +49,7 @@ General Plan Report
                 <tr>
                   <div class="row">
                       {% for month in form.months %}
-                        <div class="col-sm-2">
+                        <div class="col-6 col-md-4 col-lg-2">
                           <label class="btn btn-primary active">
                             <div style='width:150px'>
                              {{month}}
@@ -57,7 +57,6 @@ General Plan Report
                           </label>
                         </div>
                       {% endfor %}
-                    
                   </div>
                 </tr>
                 <tr>
@@ -66,6 +65,7 @@ General Plan Report
                     <th>Category</th>
                     {% comment %} <th>Image</th> {% endcomment %}
                     <th>Plan</th>
+                    <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -76,13 +76,24 @@ General Plan Report
                                id="id_products_{{ forloop.counter0 }}" 
                                class="item-checkbox">
                     </td>
-                    <td>{{ product.title }}</td>
+                    <td><a href="{% url 'product:product_detail' product.id %}">{{product.title}}</a></td>
                     <td>{{ product.category }}</td>
                     {% comment %} <td>
                       <img class="direct-chat-img" src="{{product.relative_path}}" alt="message user image">
                     </td> {% endcomment %}
                     <td>{{ product.plan_quantity }}</td>
-            
+                    <td>
+                      {% if product.check_for_active_records == True %}
+                      <div class="text-center">
+                        <i class="fas fa-circle text-success"></i>
+                      </div>
+                        
+                      {% else %}
+                      <div class="text-center">
+                        <i class="fas fa-circle text-danger"></i>
+                      </div>
+                      {% endif %}
+                    </td>
                 </tr>
                 {% endfor %}
              

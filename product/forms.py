@@ -133,18 +133,7 @@ class PlanHistoryCreateForm(forms.ModelForm):
         fields = [
             'year',
             'description',
-            'january',
-            'february',
-            'march',
-            'april',
-            'may',
-            'june',
-            'july',
-            'august',
-            'september',
-            'october',
-            'november',
-            'december',
+            
             ]
 
 

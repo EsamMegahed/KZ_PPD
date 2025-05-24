@@ -182,8 +182,7 @@ class Plan(BasePlan):
     
     @property
     def update_fields(self):
-        product = Product.objects.get(id=self.product.id)
-        nested_plans = NestedPlan.objects.filter(product=product)
+        nested_plans = NestedPlan.objects.filter(product__pk=self.product.pk)
 
         monthly_sums = nested_plans.aggregate(
             january=Sum('january'),
@@ -228,6 +227,7 @@ class NestedPlan(BasePlan):
     product = models.ForeignKey('Product',related_name='product_nested_plan',on_delete=models.CASCADE)
     package_size = models.ForeignKey(PackageSize,related_name='package_nested_plan',on_delete=models.SET_NULL,null=True)
     is_has_record = models.BooleanField(default=False)
+
     def __str__(self):
         return str(f"{self.product} | {self.quantity_sum} For {self.package_size}")
     
@@ -260,19 +260,73 @@ class PlanHistory(BasePlan):
     quantity = models.IntegerField(default=0,null=True,blank=True)
     product = models.ForeignKey('Product',related_name='product_plan_history',on_delete=models.CASCADE)
 
+
     def __str__(self):
-        return str(self.year)
+        return str(f"{self.product} | {self.year}")
+
+    
+    @property
+    def update_fields(self):
+        nested_plans = NestedPlanHistory.objects.filter(plan_history__pk=self.pk)
+
+        monthly_sums = nested_plans.aggregate(
+            january=Sum('january'),
+            february=Sum('february'),
+            march=Sum('march'),
+            april=Sum('april'),
+            may=Sum('may'),
+            june=Sum('june'),
+            july=Sum('july'),
+            august=Sum('august'),
+            september=Sum('september'),
+            october=Sum('october'),
+            november=Sum('november'),
+            december=Sum('december')
+        )
+
+        self.january = monthly_sums.get('january') or 0
+        self.february = monthly_sums.get('february') or 0
+        self.march = monthly_sums.get('march') or 0
+        self.april = monthly_sums.get('april') or 0
+        self.may = monthly_sums.get('may') or 0
+        self.june = monthly_sums.get('june') or 0
+        self.july = monthly_sums.get('july') or 0
+        self.august = monthly_sums.get('august') or 0
+        self.september = monthly_sums.get('september') or 0
+        self.october = monthly_sums.get('october') or 0
+        self.november = monthly_sums.get('november') or 0
+        self.december = monthly_sums.get('december') or 0
+        
+        return None
 
     def save(self, **kwargs):
+        self.update_fields
         self.quantity = self.quantity_sum
-        product = Product.objects.get(pk=self.product.pk)
-        product.save()
         super().save(**kwargs)
+        
+
+
+class NestedPlanHistory(BasePlan):
+    plan_history = models.ForeignKey('PlanHistory',related_name='plan_history_nested_plan',on_delete=models.CASCADE)
+    product = models.ForeignKey('Product',related_name='product_history_nested_plan',on_delete=models.CASCADE)
+    package_size = models.ForeignKey(PackageSize,related_name='package_nested_plan_history',on_delete=models.SET_NULL,null=True)
+    is_has_record = models.BooleanField(default=False)
+
+    def __str__(self):
+        return str(f" {self.plan_history} | {self.quantity_sum} For {self.package_size}")
+
+    def save(self, **kwargs):
+        super().save(**kwargs)
+        plan_history = PlanHistory.objects.get(pk=self.plan_history.pk)
+        plan_history.save()
+
 
 
 def product_image_upload_path(instance, filename):
 
     return f'Product_Images/{instance.title}/{filename}'
+
+
 
 class Product(models.Model):
     title = models.CharField(_("Title"),max_length=250)

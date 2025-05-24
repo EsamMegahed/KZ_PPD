@@ -80,7 +80,7 @@
       {% if  request.user.role %}
       <form action="{% url 'product:product_list' %}" method="get" class="form-inline">
           <div class="input-group" >
-            <input class="form-control form-control-sidebar" name="title" value="{{ request.GET.title }}" type="search" placeholder="Search" aria-label="Search">
+            <input class="form-control form-control-sidebar" name="title" value="{{ request.GET.title }}" type="search" placeholder="Product Title Search" aria-label="Search">
             <div class="input-group-append">
               <button type="submit" class="btn btn-sidebar">
                 <i class="fas fa-search fa-fw"></i>

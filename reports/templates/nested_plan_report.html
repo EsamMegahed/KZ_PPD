@@ -47,7 +47,7 @@ Package PLan Report
                 <tr>
                   <div class="row">
                       {% for month in form.months %}
-                        <div class="col-sm-2">
+                        <div class="col-6 col-md-4 col-lg-2">
                           <label class="btn btn-primary active">
                             <div style='width:150px'>
                              {{month}}
@@ -64,6 +64,7 @@ Package PLan Report
                     <th>Package</th>
                     <th>Category</th>
                     <th>Plan Target</th>
+                    <th></th>
 
                 </tr>
               </thead>
@@ -80,6 +81,18 @@ Package PLan Report
                     <td>{{ product.package_size }}</td>
                     <td>{{ product.product.category }}</td>
                     <td>{{ product.quantity_sum }}</td>
+                    <td>
+                      {% if product.is_has_record == True %}
+                      <div class="text-center">
+                        <i class="fas fa-circle text-success"></i>
+                      </div>
+                        
+                      {% else %}
+                      <div class="text-center">
+                        <i class="fas fa-circle text-danger"></i>
+                      </div>
+                      {% endif %}
+                    </td>
                 </tr>
                 {% endfor %}
               </tbody>

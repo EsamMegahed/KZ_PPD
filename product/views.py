@@ -7,12 +7,14 @@ from .forms import *
 from django.contrib.auth.mixins import LoginRequiredMixin,PermissionRequiredMixin
 from django.db.models import Count, Sum, Exists, OuterRef,Case, When, Value, BooleanField
 from django.urls import reverse_lazy,reverse
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect,HttpResponse
 from accounts.permissions import RoleRequiredMixin
 from django.shortcuts import get_object_or_404
 from django.core.cache import cache
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.contrib import messages
+
 
 
 
@@ -364,6 +366,7 @@ class NestedPlanUpdate(LoginRequiredMixin,UpdateView):
         context = super().get_context_data(**kwargs)
         context['plan_create_form'] = context.pop('form')  
         context['product'] = Product.objects.get(id = self.object.product.pk)
+        context['nested_plan_pk'] = self.object.pk
 
         return context
     
@@ -398,8 +401,67 @@ class PlanHistoryCreate(LoginRequiredMixin,CreateView):
         plan = Plan.objects.get(product=product)
         return reverse_lazy('product:plan_detail', kwargs={'pk': plan.pk})
 
+class NestedPlanHistoryDetail(LoginRequiredMixin,DetailView):
+    model = PlanHistory
+    template_name = 'products/plan_history_detail.html'  
+    context_object_name = 'plan_history'
     
+    def get_nested_plan_history(self):
+         return self.get_object().plan_history_nested_plan.all()
+    
+    def get_product(self):
+        return self.get_object().product
+    
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['product'] = self.get_product()
+        context['nested_plan_history'] = self.get_nested_plan_history()
+
+        return context
+  
  
+
+class MainPlanCopyToHistory(LoginRequiredMixin,View):
+    def post(self, request, *args, **kwargs):
+        product = Product.objects.get(pk=self.kwargs.get('pk'))
+        plan = Plan.objects.get(product=product)
+        nested_plan = NestedPlan.objects.filter(product=product)
+        if plan.quantity_sum != 0 :
+            plan_history =  PlanHistory.objects.create(
+                year=timezone.now(),
+                product=product
+            )
+            plan_history.save()
+            for plan in nested_plan:
+                NestedPlanHistory.objects.create(
+                    plan_history=plan_history,
+                    product = product,
+                    package_size=plan.package_size,
+                    is_has_record=plan.is_has_record,
+                    january=plan.january,
+                    february=plan.february,
+                    march=plan.march,
+                    april=plan.april,
+                    may=plan.may,
+                    june=plan.june,
+                    july=plan.july,
+                    august=plan.august,
+                    september=plan.september,
+                    october=plan.october,
+                    november=plan.november,
+                    december=plan.december,
+
+                )
+            return HttpResponseRedirect(
+                reverse("product:plan_detail", kwargs={'pk': self.kwargs.get('pk')})
+            )
+        else:
+            messages.error(request, "You have to add some data to make a copy to history.")
+            return HttpResponseRedirect(
+                reverse("product:plan_detail", kwargs={'pk': self.kwargs.get('pk')})
+            )
+    
 # --------- End Plan Section ---------    
     
 
@@ -692,6 +754,57 @@ def active_ingredint_delete(request, pk):
         )
     else:
         raise PermissionDenied
+    
+@login_required
+def active_ingredint_percentage_delete(request, pk):
+    if request.user.role == 'admin' :
+        active_ingredint_percentage = ActiveIngredintPercentage.objects.get(pk=pk)
+        product_pk = active_ingredint_percentage.product.pk
+        active_ingredint_percentage.delete()
+        return HttpResponseRedirect(
+            reverse("product:active_ingredint_percentage_create", kwargs={'pk': product_pk})
+        )
+    else:
+        raise PermissionDenied
+    
+@login_required
+def agriclture_record_delete(request, pk):
+    if request.user.role == 'admin' :
+        agriclture_record = AgricltureRecords.objects.get(pk=pk)
+        product_pk = agriclture_record.product.pk
+        agriclture_record.delete()
+        return HttpResponseRedirect(
+            reverse("product:agriclture_records_create", kwargs={'pk': product_pk})
+        )
+    else:
+        raise PermissionDenied
+    
+@login_required
+def product_file_delete(request, pk):
+    if request.user.role == 'admin' :
+        product_file = ProductFile.objects.get(pk=pk)
+        product_pk = product_file.product.pk
+        product_file.delete()
+        return HttpResponseRedirect(
+            reverse("product:product_file_create", kwargs={'pk': product_pk})
+        )
+    else:
+        raise PermissionDenied
+    
+
+@login_required
+def nested_plan_delete(request, pk):
+    if request.user.role == 'admin' :
+        nested_plan = NestedPlan.objects.get(pk=pk)
+        product_pk = nested_plan.product.pk
+        nested_plan.delete()
+        return HttpResponseRedirect(
+            reverse("product:nested_plan_detail", kwargs={'pk': product_pk})
+        )
+    else:
+        raise PermissionDenied
+    
+
 
 # --------- End Delete Section ---------   
 

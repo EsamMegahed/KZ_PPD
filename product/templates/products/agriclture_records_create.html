@@ -56,16 +56,30 @@ Product List / {{product.title}} / Agriclture Registrations / Create
                                     <td>{{ forloop.counter }}.</td>
                                     <td>
                                         <div class="post">
-                                            <p>
-                                              <a href="{{record.image.url}}" class="link-black text-lg">
-                                                <i class="far fa-fw fa-image"></i> {{record.record_name}}
-                                              </a>
-                                              {% if  record.Check_active == True %}
-                                                <i class="fas fa-circle text-success"></i>
-                                              {% else %}
-                                              <i class="fas fa-circle text-danger"></i>
-                                              {% endif %}
-                                            </p>
+                                            <div class="row">
+                                                <div class="col-10">
+                                                <p>
+                                                <a href="{{record.image.url}}" class="link-black text-lg">
+                                                    <i class="far fa-fw fa-image"></i> {{record.record_name}}
+                                                </a>
+                                                {% if  record.Check_active == True %}
+                                                    <i class="fas fa-circle text-success"></i>
+                                                {% else %}
+                                                <i class="fas fa-circle text-danger"></i>
+                                                {% endif %}
+                                                <a href="">
+                                                
+                                                </p>
+                                                </div>
+                                                <div class="col-2">
+                                                    <a href="{% url "product:agriclture_records_delete" record.pk %}">
+                                                        <button type="button" class="btn btn-block btn-outline-danger btn-sm" 
+                                                        onclick="return confirm('Are you sure you want to delete this item ?');">
+                                                            Delete
+                                                        </button>
+                                                    </a>
+                                                </div>
+                                            </div>
                                             <div class="row">
                                                 <div class="col-md-6 text-left">
                                                     <h6>
