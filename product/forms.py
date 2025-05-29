@@ -151,6 +151,30 @@ class PlanHistoryFormChoice(forms.Form):
         if product:
             self.fields['product_plan'].queryset = PlanHistory.objects.filter(product=product)
 
+
+class NestedPlanHistoryForm(forms.ModelForm):
+    class Meta:
+        model = NestedPlanHistory
+        fields = [
+            'january',
+            'february',
+            'march',
+            'april',
+            'may',
+            'june',
+            'july',
+            'august',
+            'september',
+            'october',
+            'november',
+            'december',
+            'package_size',
+            'is_has_record',
+            ]
+
+
+
+
 class ActiveIngredintPercentageCreateForm(forms.ModelForm):
 
     class Meta:

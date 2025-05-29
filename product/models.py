@@ -308,7 +308,6 @@ class PlanHistory(BasePlan):
 
 class NestedPlanHistory(BasePlan):
     plan_history = models.ForeignKey('PlanHistory',related_name='plan_history_nested_plan',on_delete=models.CASCADE)
-    product = models.ForeignKey('Product',related_name='product_history_nested_plan',on_delete=models.CASCADE)
     package_size = models.ForeignKey(PackageSize,related_name='package_nested_plan_history',on_delete=models.SET_NULL,null=True)
     is_has_record = models.BooleanField(default=False)
 
@@ -317,6 +316,11 @@ class NestedPlanHistory(BasePlan):
 
     def save(self, **kwargs):
         super().save(**kwargs)
+        plan_history = PlanHistory.objects.get(pk=self.plan_history.pk)
+        plan_history.save()
+
+    def delete(self, *args, **kwargs):
+        super().delete(*args, **kwargs)
         plan_history = PlanHistory.objects.get(pk=self.plan_history.pk)
         plan_history.save()
 

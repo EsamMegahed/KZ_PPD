@@ -50,30 +50,31 @@ Product List / {{product.title}}
           style="background-color: #20c925; width: 30%; line-height: 2"
           >{{product.category}}
         </span>
-        
+        {% if request.user.role == 'admin' %}
          <a href="{% url 'product:product_update' product.id %}">
             <button type="button" class="btn btn-tool">
               <i class="fas fa-wrench text-l"></i>
             </button>
           </a>
-        
+        {% endif %}
         <h2 class="my-3">{{product.title}}</h2>
-        <h3 class="my-3">{{product.sub_title}}</h3>
-        <h3 class="my-3">{{product.plan_quantity}}</h3>
-        <p>{{product.description|linebreaks}}</p>
+        <h4 class="my-3">{{product.sub_title}}</h4>
+          
+        </h3>
+        
         {% if  product.lot %}
           <div class="alert alert-warning alert-dismissible">
-              <h5> LOT</h5>
+              <h5 class="float-left">LOT <i class="icon fas fa-check"></i></h5>
               <p>{{product.lot|linebreaks}}</p>
           </div>
         {% else %}
           <div class="alert alert-danger alert-dismissible">
-            <h5>LOT</h5>
+            <h5 class="float-left">LOT <i class="icon fas fa-ban"></i></h5>
             There Is No LOT For This Product
           </div>
           
         {% endif %}
-     
+        
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">Active Ingredint</h3>
@@ -144,6 +145,16 @@ Product List / {{product.title}}
         <div class="nav nav-tabs" id="product-tab" role="tablist">
           <a
             class="nav-item nav-link active"
+            id="product-descriptions-tab"
+            data-toggle="tab"
+            href="#product-descriptions"
+            role="tab"
+            aria-controls="product-comments"
+            aria-selected="false"
+            >Description</a
+          >
+          <a
+            class="nav-item nav-link"
             id="product-desc-tab"
             data-toggle="tab"
             href="#product-desc"
@@ -162,9 +173,18 @@ Product List / {{product.title}}
             aria-selected="false"
             >Pre Harvest Heriod</a
           >
+          
         </div>
       </nav>
       <div class="tab-content p-3" id="nav-tabContent">
+        <div
+          class="tab-pane fade"
+          id="product-descriptions"
+          role="tabpanel"
+          aria-labelledby="product-descriptions-tab"
+        >
+          {{product.description|linebreaks}}
+        </div>
         <div
           class="tab-pane fade show active"
           id="product-desc"
@@ -181,6 +201,7 @@ Product List / {{product.title}}
         >
           {{product.pre_harvest_heriod|linebreaks}}
         </div>
+        
       </div>
     </div>
   </div>

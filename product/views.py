@@ -401,7 +401,7 @@ class PlanHistoryCreate(LoginRequiredMixin,CreateView):
         plan = Plan.objects.get(product=product)
         return reverse_lazy('product:plan_detail', kwargs={'pk': plan.pk})
 
-class NestedPlanHistoryDetail(LoginRequiredMixin,DetailView):
+class PlanHistoryDetail(LoginRequiredMixin,DetailView):
     model = PlanHistory
     template_name = 'products/plan_history_detail.html'  
     context_object_name = 'plan_history'
@@ -419,7 +419,38 @@ class NestedPlanHistoryDetail(LoginRequiredMixin,DetailView):
         context['nested_plan_history'] = self.get_nested_plan_history()
 
         return context
-  
+
+
+class NestedPlanHistoryCreate(LoginRequiredMixin,CreateView):
+    model = NestedPlanHistory
+    form_class = NestedPlanHistoryForm  
+    template_name = 'products/history_nested_plan_create.html'
+
+    def form_valid(self, form):
+        plan_history_pk = self.kwargs.get('pk')
+        plan_history = PlanHistory.objects.get(pk = plan_history_pk)
+        product = Product.objects.get(pk = plan_history.product.pk)
+        form.instance.plan_history = plan_history
+        form.instance.product = product
+        return super().form_valid(form)
+    
+    def get_product(self):
+        plan_history_pk = self.kwargs.get('pk')
+        plan_history = PlanHistory.objects.get(pk = plan_history_pk)
+        product = Product.objects.get(id = plan_history.product.pk)
+        return product
+
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get the default context
+        context = super().get_context_data(**kwargs)
+        context['history_nested_plan_create_form'] = context.pop('form')  
+        context['product'] = self.get_product()
+        return context
+    
+    def get_success_url(self):
+        # Dynamically generate the success URL with the product ID
+        return reverse_lazy('product:plan_history_detail', kwargs={'pk': self.kwargs.get('pk')})
+
  
 
 class MainPlanCopyToHistory(LoginRequiredMixin,View):
@@ -436,7 +467,6 @@ class MainPlanCopyToHistory(LoginRequiredMixin,View):
             for plan in nested_plan:
                 NestedPlanHistory.objects.create(
                     plan_history=plan_history,
-                    product = product,
                     package_size=plan.package_size,
                     is_has_record=plan.is_has_record,
                     january=plan.january,
@@ -803,7 +833,32 @@ def nested_plan_delete(request, pk):
         )
     else:
         raise PermissionDenied
+
+
+@login_required
+def plan_history_delete(request, pk):
+    if request.user.role == 'admin' :
+        plan_history = PlanHistory.objects.get(pk=pk)
+        product_pk = plan_history.product.pk
+        plan_history.delete()
+        return HttpResponseRedirect(
+            reverse("product:plan_detail", kwargs={'pk': product_pk})
+        )
+    else:
+        raise PermissionDenied
     
+
+@login_required
+def nested_plan_history_delete(request, pk):
+    if request.user.role == 'admin' :
+        nested_plan_istory = NestedPlanHistory.objects.get(pk=pk)
+        product_pk = nested_plan_istory.plan_history.pk
+        nested_plan_istory.delete()
+        return HttpResponseRedirect(
+            reverse("product:plan_history_detail", kwargs={'pk': product_pk})
+        )
+    else:
+        raise PermissionDenied
 
 
 # --------- End Delete Section ---------   

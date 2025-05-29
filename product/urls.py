@@ -23,7 +23,8 @@ urlpatterns = [
 
     # Plan History
     path('plan/history/create/<int:pk>', PlanHistoryCreate.as_view(), name='plan_history_create'),
-    path('plan/history/detail/<int:pk>', NestedPlanHistoryDetail.as_view(), name='plan_history_detail'),
+    path('plan/history/detail/<int:pk>', PlanHistoryDetail.as_view(), name='plan_history_detail'),
+    path('plan/history/nested/create/<int:pk>', NestedPlanHistoryCreate.as_view(), name='nested_plan_history_create'),
     path('plan/history/copy/<int:pk>', MainPlanCopyToHistory.as_view(), name='plan_history_copy'),
     # Active Ingredint Percentage 
     path('active/ingredint/percentage/create/<int:pk>', ActiveIngredintPercentageCreate.as_view(), name='active_ingredint_percentage_create'),
@@ -56,5 +57,7 @@ urlpatterns = [
     path('agriclture_record/delete/<int:pk>', agriclture_record_delete, name='agriclture_records_delete'),
     path('product_file/delete/<int:pk>', product_file_delete, name='product_file_delete'),
     path('nested_plan/delete/<int:pk>', nested_plan_delete, name='nested_plan_delete'),
+    path('plan_history/delete/<int:pk>', plan_history_delete, name='plan_history_delete'),
+    path('nested_plan_history/delete/<int:pk>', nested_plan_history_delete, name='nested_plan_history_delete'),
 
 ]
