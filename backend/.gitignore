@@ -1,0 +1,5 @@
+*.sqlite3
+/.vscode
+*.pyc
+__pycache__/
+AdminLTE-3.2.0/

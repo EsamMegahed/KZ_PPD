@@ -4,7 +4,8 @@ from django.contrib.auth.models import AbstractUser,BaseUserManager
 from django.core.validators import FileExtensionValidator
 from django.contrib.auth import get_user_model
 import uuid
-from random import randrange ,randint
+import random
+import string
 from django.templatetags.static import static
 # Create your models here.
 
@@ -63,11 +64,9 @@ def user_image_upload_path(instance, filename):
 class User(AbstractUser):
 
     def random_serial_number():
-        while True:
-            a = randint(1000000, 9999999)
-            if not User.objects.filter(serial_number=a).exists():
-                return a
+        return ''.join(random.choices(string.digits, k=8))
             
+    
     serial_number =  models.CharField(_("serial number"),
         max_length=10, blank=True, editable=False, unique=True, default=random_serial_number
     )
@@ -82,6 +81,14 @@ class User(AbstractUser):
     objects = UserManager()
     
     def save(self, *args, **kwargs):
+        if not self.serial_number:
+            # Ensure unique serial_number
+            while True:
+                random_serial = self.random_serial_number()
+                if not User.objects.filter(serial_number=random_serial).exists():
+                    self.serial_number = random_serial
+                    break
+
         if self.role == 'admin':
             self.is_staff = True
             self.is_superuser = True
