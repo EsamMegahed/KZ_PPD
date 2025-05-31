@@ -3,6 +3,7 @@ services:
     build:
       context: .
       dockerfile: ./docker/backend/Dockerfile
+    command: gunicorn project.wsgi:application --bind 0.0.0.0:8000 # <-- Add this line
     ports:
       - 8000:8000
     volumes:
@@ -22,27 +23,19 @@ services:
       - POSTGRES_DB=postgres
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
-  # nginx:
-  #   build:
-  #     context: .
-  #     dockerfile: ./docker/nginx/production/Dockerfile
-  #   container_name: tawasul_nginx
-  #   volumes:
-  #     - ./docker/nginx/production/default.conf:/etc/nginx/conf.d/default.conf
-  #     - static:/app/staticfiles/
-  #     - media:/app/media/
-  #     - ./docker/certbot/conf:/etc/letsencrypt
-  #     - ./docker/certbot/www:/var/www/certbot
-  #   ports:
-  #     - 80:80
-  #     - 443:443
-  # certbot:
-  #   image: certbot/certbot
-  #   container_name: certbot
-  #   volumes: 
-  #     - ./docker/certbot/conf:/etc/letsencrypt
-  #     - ./docker/certbot/www:/var/www/certbot
-  #   command: certonly --webroot -w /var/www/certbot --force-renewal --email nourdevelop60@gmail.com -d www.altawasul-alalami.com --agree-tos
+  nginx:
+    build:
+      context: .
+      dockerfile: ./docker/nginx/production/Dockerfile
+    volumes:
+      - ./docker/nginx/production/default.conf:/etc/nginx/conf.d/default.conf
+      - static:/app/staticfiles/
+      - media:/app/media/
+
+    ports:
+      - 80:80
+    depends_on:
+      - django
 
 volumes:
   static:

@@ -14,6 +14,7 @@ RUN pip install -r requirements.txt
 
 COPY ./backend ./
 
+# RUN python manage.py collectstatic --noinput
 # Ensure the entrypoint script is executable
 # RUN chmod +x /app/wsgi_entrypoint.sh
 

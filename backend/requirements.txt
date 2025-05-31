@@ -7,8 +7,10 @@ Django==4.2
 django-bootstrap4==25.1
 django-filter==25.1
 Faker==37.1.0
+gunicorn==23.0.0
 isort==6.0.1
 mccabe==0.7.0
+packaging==25.0
 pillow==11.1.0
 platformdirs==4.3.6
 pylint==3.3.5
@@ -21,4 +23,3 @@ typing_extensions==4.12.2
 tzdata==2025.1
 whitenoise==6.9.0
 psycopg2==2.9.10
-
