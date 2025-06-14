@@ -44,7 +44,7 @@ services:
       until pg_isready -U postgres -h pgdb; do sleep 2; done &&
       echo 'Database is ready, starting backup service...' &&
       while true; do
-        sleep 60 &&
+        sleep 21600 &&
         BACKUP_FILE=/backups/db/postgres_$$(date +%Y-%m-%d_%H-%M-%S).dump &&
         echo '$$(date) - Starting backup' &&
         pg_dump -h pgdb -U postgres -Fc postgres > $${BACKUP_FILE} &&
@@ -64,7 +64,7 @@ services:
       sh -c "mkdir -p /backups/media &&
       echo 'Starting media backup service...' &&
       while true; do
-        sleep 60 &&
+        sleep 21600 &&
         BACKUP_FILE=/backups/media/media_latest.tar.gz &&
         echo '$$(date) - Starting media backup' &&
         tar -czf $${BACKUP_FILE} -C /app/media/ . &&
