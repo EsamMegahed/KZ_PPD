@@ -27,7 +27,7 @@ Login
         <p>Please login to see this page.</p>
         {% endif %}
       {% endif %}
-      <form method="post" action="{% url 'login' %}" style="text-align: right;direction: rtl;">
+      <form method="post" action="{% url 'login' %}">
         {% csrf_token %}
         {% bootstrap_form form %}
         <div style="text-align: center;">

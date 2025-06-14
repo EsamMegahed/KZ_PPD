@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-9ma#hu3#7(yx%8+dj%8%5c#p9m*v@+j#5mb@7+)72r2353tf1y
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'django']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'django','192.168.1.11']
 
 # Add CSRF trusted origins
 CSRF_TRUSTED_ORIGINS = ['http://localhost', 'http://127.0.0.1']
@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     # Installed Apps
     'bootstrap4',
     'django_filters',
+    'data_wizard',
+    'data_wizard.sources',
 
 ]
 

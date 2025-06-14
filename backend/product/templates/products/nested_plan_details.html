@@ -36,14 +36,14 @@ Product List / {{product.title}} / Nested Plan Details
 <div class="row">
     <div class="col-md-12">
         <!-- AREA CHART -->
-        <div class="card card-warning">
+        <div class="card card-dark">
         <div class="card-header">
             <h3 class="card-title">Total : {{total_quantity}}</h3>
 
             <div class="card-tools">
             {% if request.user.role == 'admin' %}
             <a href="{% url 'product:nested_plan_create' product.pk %}">
-                <button type="button" class="btn btn-outline-dark btn-sm">
+                <button type="button" class="btn btn-outline-primary btn-sm">
                     <i class="fas fa-file-alt"></i>
                     Add New Package
                 </button>

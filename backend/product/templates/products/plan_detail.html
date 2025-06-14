@@ -38,7 +38,7 @@ Product List / {{product.title}} / Plan Details
 <div class="row">
     <div class="col-md-12">
         <!-- AREA CHART -->
-        <div class="card card-primary">
+        <div class="card card-dark">
         <div class="card-header">
             <h3 class="card-title">Current Plan : {{plan.quantity_sum}}</h3>
             
@@ -70,7 +70,7 @@ Product List / {{product.title}} / Plan Details
                     {% endfor %}
                 {% endif %}
                 <div class="card">
-                    <div class="alert alert-success alert-dismissible">
+                    <div class="alert alert-primary alert-dismissible">
                         <div class="row">
                             <div class="col-9">
                                 <h5>Main Plan</h5>
@@ -85,7 +85,7 @@ Product List / {{product.title}} / Plan Details
                         </div>
                     </div>
                     <div class="card-header">
-                    <h3 class="card-title">Plan Of  :  {{plan.year | date:"Y"}}</h3>
+                    <h3 class="card-title">Plan Of  :  {% now "Y" %}</h3>
                     </div>
                     <!-- /.card-header -->
                     <div class="card-body p-0">

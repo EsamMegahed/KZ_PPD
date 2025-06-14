@@ -121,6 +121,7 @@ class UserList(RoleRequiredMixin,ListView):
     template_name = 'users/users_list.html'
     context_object_name = 'users'
     required_roles = ['admin']
+    ordering = 'role'
 
 
 class UserDetailUpdate(RoleRequiredMixin,UpdateView):

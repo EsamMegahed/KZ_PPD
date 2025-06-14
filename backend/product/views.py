@@ -260,12 +260,11 @@ class ProductDetail(LoginRequiredMixin,DetailView):
 #         return reverse_lazy('product:plan_detail', kwargs={'pk': self.object.pk})
 
 
-
-class PlanDetails(LoginRequiredMixin,DetailView):
+class PlanDetails(LoginRequiredMixin,RoleRequiredMixin,DetailView):
     model = Plan
     template_name = 'products/plan_detail.html'
     context_object_name = 'plan'
-
+    required_roles = ['admin']
     def get_avg_monthes(self):
         plan = self.object
         quantity = plan.quantity_sum
@@ -305,10 +304,10 @@ class PlanDetails(LoginRequiredMixin,DetailView):
         
         return context
 
-class NestedPlansDetails(LoginRequiredMixin,TemplateView):
+class NestedPlansDetails(LoginRequiredMixin,RoleRequiredMixin,TemplateView):
     template_name = 'products/nested_plan_details.html'
     context_object_name = 'nested_plans'
-
+    required_roles = ['admin']
     def get_queryset(self):
         product_id = self.kwargs.get('pk')
         product = Product.objects.get(pk = product_id)
@@ -453,7 +452,8 @@ class NestedPlanHistoryCreate(LoginRequiredMixin,CreateView):
 
  
 
-class MainPlanCopyToHistory(LoginRequiredMixin,View):
+class MainPlanCopyToHistory(LoginRequiredMixin,RoleRequiredMixin,View):
+    required_roles = ['admin']
     def post(self, request, *args, **kwargs):
         product = Product.objects.get(pk=self.kwargs.get('pk'))
         plan = Plan.objects.get(product=product)

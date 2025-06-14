@@ -10,7 +10,7 @@ class ProductCreateForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for visible in self.visible_fields():
-            visible.field.widget.attrs["style"] = "text-align: right; direction: rtl;"
+            visible.field.widget.attrs["style"] = "text-align: left; direction: rtl;"
         self.fields['image'].widget.attrs.update({
             'class': 'btn btn-outline-info btn-block ',
             'placeholder': 'Enter Product Image',

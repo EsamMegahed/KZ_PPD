@@ -23,3 +23,4 @@ typing_extensions==4.12.2
 tzdata==2025.1
 whitenoise==6.9.0
 psycopg2==2.9.10
+data-wizard==2.0.0

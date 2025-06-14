@@ -1,5 +1,6 @@
 from django.contrib import admin
 from .models import *
+import data_wizard
 # Register your models here.
 
 
@@ -14,3 +15,7 @@ admin.site.register(PlanHistory)
 admin.site.register(Product)
 admin.site.register(NestedPlan)
 admin.site.register(NestedPlanHistory)
+
+
+data_wizard.register(ActiveIngredint)
+data_wizard.register(Product)

@@ -78,7 +78,7 @@ Package Size
                     </div>
                     <!-- /.card-header -->
                     <!-- form start -->
-                    <form method='post' style="text-align: right;direction: rtl;">
+                    <form method='post' style="direction: rtl;">
                         {% csrf_token %}
                         <div class="card-body">
                             {% bootstrap_form package_size_create_form %}
@@ -152,6 +152,7 @@ Package Size
     var donutOptions = {
     maintainAspectRatio: false,
     responsive: true,
+
     }
     var pieOptions = {
         maintainAspectRatio : false,

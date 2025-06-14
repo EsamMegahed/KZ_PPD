@@ -32,7 +32,7 @@ Product List / {{product.title}}
 
 {% block content%}
 <div class="card card-solid">
-  <div class="card-body" style="text-align: right; direction: rtl">
+  <div class="card-body" >
     <div class="row">
       <div class="col-12 col-sm-6">
         <h3 class="d-inline-block d-sm-none"></h3>
@@ -44,14 +44,14 @@ Product List / {{product.title}}
           />
         </div>
       </div>
-      <div class="col-12 col-sm-6">
+      <div class="col-12 col-sm-6" style="text-align: right">
         <span
           class="badge float-left"
           style="background-color: #20c925; width: 30%; line-height: 2"
           >{{product.category}}
         </span>
         {% if request.user.role == 'admin' %}
-         <a href="{% url 'product:product_update' product.id %}">
+         <a href="{% url 'product:product_update' product.id %}" >
             <button type="button" class="btn btn-tool">
               <i class="fas fa-wrench text-l"></i>
             </button>
@@ -63,8 +63,8 @@ Product List / {{product.title}}
         </h3>
         
         {% if  product.lot %}
-          <div class="alert alert-warning alert-dismissible">
-              <h5 class="float-left">LOT <i class="icon fas fa-check"></i></h5>
+          <div class="alert alert-warning alert-dismissible" style="text-align: left;" >
+              <h5>LOT</h5>
               <p>{{product.lot|linebreaks}}</p>
           </div>
         {% else %}
@@ -88,7 +88,7 @@ Product List / {{product.title}}
           </div>
           <!-- /.card-header -->
           <div class="card-body">
-            <table class="table table-bordered">
+            <table class="table table-bordered" style="text-align: center">
               <thead>
                 <tr>
                   <th style="width: 10px">#</th>
@@ -122,8 +122,8 @@ Product List / {{product.title}}
          
         </div>
         
-        <h4 class="mt-3">Package Size</h4>
-        <div class="btn-group btn-group-toggle">
+        <h4 class="mt-3" style="text-align: left">Package Size</h4>
+        <div class="btn-group btn-group-toggle" style="float: left">
           {% for size in product.package_size.all %}
           <label class="btn btn-default text-center">
             <input
@@ -140,9 +140,9 @@ Product List / {{product.title}}
         </div>
       </div>
     </div>
-    <div class="row mt-4">
+    <div class="row mt-4" >
       <nav class="w-100">
-        <div class="nav nav-tabs" id="product-tab" role="tablist">
+        <div class="nav nav-tabs" id="product-tab" role="tablist" >
           <a
             class="nav-item nav-link active"
             id="product-descriptions-tab"
@@ -150,7 +150,7 @@ Product List / {{product.title}}
             href="#product-descriptions"
             role="tab"
             aria-controls="product-comments"
-            aria-selected="false"
+            aria-selected="true"
             >Description</a
           >
           <a
@@ -160,7 +160,7 @@ Product List / {{product.title}}
             href="#product-desc"
             role="tab"
             aria-controls="product-desc"
-            aria-selected="true"
+            aria-selected="false"
             >Advantge</a
           >
           <a
@@ -178,7 +178,7 @@ Product List / {{product.title}}
       </nav>
       <div class="tab-content p-3" id="nav-tabContent">
         <div
-          class="tab-pane fade"
+          class="tab-pane fade show active"
           id="product-descriptions"
           role="tabpanel"
           aria-labelledby="product-descriptions-tab"
@@ -186,7 +186,7 @@ Product List / {{product.title}}
           {{product.description|linebreaks}}
         </div>
         <div
-          class="tab-pane fade show active"
+          class="tab-pane fade "
           id="product-desc"
           role="tabpanel"
           aria-labelledby="product-desc-tab"
@@ -385,15 +385,15 @@ Product List / {{product.title}}
       </div>
     </div>
     <div class="card-body" style="text-align: right; direction: rtl">
-      <div class="row">
+      <div class="row" style="flex-direction: row-reverse">
         <div class="col-12 col-md-12 col-lg-8 order-2 order-md-1">
           
           <div class="row">
             <div class="col-12">
-              <h4>Registrations</h4>
+              <h4 style="text-align: center">Registrations</h4>
               {% for record in product.agriclture_records.all %}
-                <div class="post">
-                  <p>
+                <div class="post pt-4">
+                  <p class="text-center">
                     <a href="{{record.image.url}}" class="link-black text-lg">
                       <i class="far fa-fw fa-image"></i> {{record.record_name}}
                     </a>
@@ -403,15 +403,15 @@ Product List / {{product.title}}
                     <i class="fas fa-circle text-danger"></i>
                     {% endif %}
                   </p>
-                  <div class="row">
-                    <div class="col-md-6 text-right">
+                  <div class="row" style="flex-direction: row-reverse">
+                    <div class="col-md-6 text-center">
                         <h6>
-                            <i class="far fa-fw fa-calendar"></i> Start Date : {{record.start_date|date:"Y-m-d"}}
+                             Start Date : {{record.start_date|date:"d-m-Y"}} <i class="far fa-fw fa-calendar"></i>
                         </h6>
                     </div>
-                    <div class="col-md-6 text-right">
+                    <div class="col-md-6 text-center">
                         <h6>
-                            <i class="far fa-fw fa-calendar"></i> End Date : {{record.end_date|date:"Y-m-d"}}
+                             End Date : {{record.end_date|date:"d-m-Y"}} <i class="far fa-fw fa-calendar"></i>
                         </h6>
                     </div>
                   </div>
@@ -426,18 +426,18 @@ Product List / {{product.title}}
           </div>
         </div>
         <div class="col-12 col-md-12 col-lg-4 order-1 order-md-2">
-          <h3 class="text-primary">
-            <i class="fas fa-file"></i> Files
+          <h3 class="text-center">
+            Files <i class="fas fa-file mr-2"></i>
           </h3>
           
 
-          <h5 class="mt-5 text-muted">Product Files</h5>
-          <ul class="list-unstyled">
+          <ul class="list-unstyled text-center pt-4 pr-0">
             {% for file in product.product_file.all %}
               <li>
-                <a href="{{file.relative_path}}" class="btn-link text-secondary text-lg"
-                  ><i class="far fa-fw fa-file"></i>
-                  {{file.file_name}}</a
+                <a href="{{file.relative_path}}" class="btn-link  text-lg"
+                  >
+                  {{file.file_name}}
+                  <i class="far fa-fw fa-file"></i></a
                 >
               </li> 
             {% endfor %}

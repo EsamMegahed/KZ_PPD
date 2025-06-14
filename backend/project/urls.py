@@ -26,6 +26,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('',include("product.urls", namespace="product")),
     path('reports/',include("reports.urls", namespace="reports")),
+    path('datawizard/', include('data_wizard.urls')),
+
 ]
 
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
