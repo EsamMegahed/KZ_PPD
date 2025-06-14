@@ -39,21 +39,40 @@ services:
       - PGPASSWORD=postgres  # This is crucial for pg_dump
 
     command: >
-      sh -c "mkdir -p /backups &&
+      sh -c "mkdir -p /backups/db &&
       echo 'Waiting for database to be ready...' &&
       until pg_isready -U postgres -h pgdb; do sleep 2; done &&
       echo 'Database is ready, starting backup service...' &&
-        while true; do
+      while true; do
         sleep 60 &&
-        BACKUP_FILE=/backups/postgres_$$(date +%Y-%m-%d_%H-%M-%S).dump &&
+        BACKUP_FILE=/backups/db/postgres_$$(date +%Y-%m-%d_%H-%M-%S).dump &&
         echo '$$(date) - Starting backup' &&
         pg_dump -h pgdb -U postgres -Fc postgres > $${BACKUP_FILE} &&
         echo '$$(date) - Backup completed. File: $${BACKUP_FILE}' &&
-        ls -td /backups/postgres_*.dump | tail -n +8 | xargs rm -f
+        ls -td /backups/db/postgres_*.dump | tail -n +8 | xargs rm -f
       done"
     depends_on:
       - pgdb
     restart: unless-stopped  # Add this to ensure it restarts if fails
+  
+  media_backup:
+    image: alpine  # Lightweight Linux image
+    volumes:
+      - media:/app/media/  # Mount the media volume
+      - ${HOME}/Desktop/backups:/backups  # Same backup location as DB
+    command: >
+      sh -c "mkdir -p /backups/media &&
+      echo 'Starting media backup service...' &&
+      while true; do
+        sleep 60 &&
+        BACKUP_FILE=/backups/media/media_latest.tar.gz &&
+        echo '$$(date) - Starting media backup' &&
+        tar -czf $${BACKUP_FILE} -C /app/media/ . &&
+        echo '$$(date) - Media backup completed. File: $${BACKUP_FILE}'
+      done"
+    depends_on:
+      - django
+    restart: unless-stopped
 
 
   nginx:
