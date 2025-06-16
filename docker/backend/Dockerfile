@@ -20,4 +20,4 @@ COPY ./backend ./
 
 # Default command (will be overridden by the entrypoint)
 # CMD ["/app/wsgi_entrypoint.sh"]
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:80"]
